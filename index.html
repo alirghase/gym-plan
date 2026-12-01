@@ -290,7 +290,7 @@ button.day { cursor: pointer; }
       <div id="overview"></div>
       <div class="chips" id="prog-chips" role="group" aria-label="Show lifts from"></div>
       <div id="progress" style="display:grid;gap:20px"></div>
-      <p class="small muted">Each chart is a lift’s heaviest set per session (least assistance on the assisted chin-up, so up is stronger on every chart). <b>Week streak</b>: weeks in a row with all four sessions done. <b>Stronger</b>: its latest best set beats every session before it (more weight, or more reps at the weight). <b>Stalled</b>: three sessions in a row without doing that.</p>
+      <p class="small muted" id="prog-foot">Each chart is a lift’s heaviest set per session (least assistance on the assisted chin-up, so up is stronger on every chart). <b>Week streak</b>: weeks in a row with all four sessions done. <b>Stronger</b>: its latest best set beats every session before it (more weight, or more reps at the weight). <b>Stalled</b>: three sessions in a row without doing that.</p>
     </section>
 
     <!-- HISTORY -->
@@ -491,6 +491,8 @@ button.day { cursor: pointer; }
     if (!TABS.includes(tab)) tab = 'train';
     for (const t of TABS) $(`view-${t}`).hidden = t !== tab;
     $('title').textContent = { train: 'Train', progress: 'Progress', history: 'History', you: 'You' }[tab];
+    // Keep the address in step, so the tab links (which change it) always fire.
+    if (location.hash !== `#${tab}`) window.history.replaceState(null, '', `#${tab}`);   // window.: history() below is the lift log
     document.querySelectorAll('.tabbar a').forEach((a) => { if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     if (scroll) window.scrollTo({ top: 0, behavior: 'instant' });
   }
@@ -586,7 +588,8 @@ button.day { cursor: pointer; }
   function startWorkout(sid, date = todayKey()) {
     const s = SESSION[sid];
     const existing = logs.find((l) => l.id === `${date}_${sid}`);
-    active = { sid, date, started: existing ? null : Date.now(), edit: !!existing, sets: {} };
+    // `edit` holds the date the log was saved under, so moving it to another date moves it rather than copies it.
+    active = { sid, date, started: existing ? null : Date.now(), edit: existing ? date : null, sets: {} };
     for (const l of s.lifts) {
       const prev = existing?.entries?.[l.id] || [];
       active.sets[l.id] = Array.from({ length: Math.max(l.sets, prev.length) }, (_, i) => (prev[i]
@@ -659,6 +662,7 @@ button.day { cursor: pointer; }
     const missing = num(r.kg) == null ? kgIn : !(num(r.reps) > 0) ? repsIn : null;
     if (missing) { missing.classList.remove('need'); void missing.offsetWidth; missing.classList.add('need'); missing.focus(); return; }
     r.done = true; row.classList.add('done'); row.querySelector('.tick').setAttribute('aria-pressed', 'true');
+    navigator.vibrate?.(15);
     document.activeElement?.blur?.();
     saveDraft(); updateCounts();
     const rows = Object.values(active.sets).flat();
@@ -730,6 +734,12 @@ button.day { cursor: pointer; }
         return;
       }
     }
+    // An edited log moved to a new date: remove it from the old one.
+    const from = active.edit && active.edit !== date ? `${active.edit}_${s.id}` : null;
+    if (from) {
+      if (store === cloud) setOutbox(outbox().filter((r) => r.id !== from));
+      try { await store.del(from); } catch { /* offline: the old date stays until it's deleted from History */ }
+    }
     const mins = active.started ? Math.round((Date.now() - active.started) / 60000) : null;
     active = null; saveDraft(); stopRest();
     await reload();
@@ -800,6 +810,7 @@ button.day { cursor: pointer; }
   function renderProgress() {
     renderOverview();
     const any = logs.some((l) => SESSION[l.session]);
+    $('prog-foot').hidden = !any;
     $('prog-chips').innerHTML = any ? [{ id: 'all', name: 'All' }, ...PLAN].map((s) => `<button type="button" class="chip-btn${s.id === 'all' ? '' : ` c-${s.id}`}" data-prog="${s.id}" aria-pressed="${progFilter === s.id}">${esc(s.name)}</button>`).join('') : '';
     const groups = PLAN.filter((s) => progFilter === 'all' || s.id === progFilter).map((s) => {
       const cards = s.lifts.filter((l) => LIFTS[l.id].session === s.id).map((l) => {
@@ -1011,7 +1022,7 @@ button.day { cursor: pointer; }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) return;
     const existing = logs.find((l) => l.id === `${e.target.value}_${active.sid}`);
     // Moving to a date that already has this session: open that log rather than overwrite it blind.
-    if (existing && !active.edit && !confirm(`${SESSION[active.sid].name} is already logged on ${dateLabel(e.target.value)}. Saving will replace it. Carry on?`)) { e.target.value = active.date; return; }
+    if (existing && e.target.value !== active.edit && !confirm(`${SESSION[active.sid].name} is already logged on ${dateLabel(e.target.value)}. Saving will replace it. Carry on?`)) { e.target.value = active.date; return; }
     active.date = e.target.value; saveDraft();
   });
   // Chart hover: nearest session to the pointer.
