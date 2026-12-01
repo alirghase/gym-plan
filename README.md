@@ -21,18 +21,40 @@ Each session is five machine or Smith machine lifts, about 30 minutes, then 30 m
 stairmaster. No cable stations. Wednesday's full body keeps its legs light, so Saturday's leg day is the
 hard one.
 
-## The log
+## The app
 
-Tap **Log** under a session, enter the weight and each set's reps, and save. The page then:
+Four tabs along the bottom:
+
+- **Train:** this week (ticked days are done), then today's session, or the next one on a rest day. A
+  banner offers any session missed earlier in the week. Each session shows its warm-up, its lifts with
+  last time's numbers, and **Start**.
+- **Progress:** sessions this week, the week streak (weeks in a row with all four done), and a chart per
+  lift, filterable by session.
+- **History:** every session by month, with **Edit** and **Delete** (tap twice).
+- **You:** sign-in, Copy for Claude, backup, and how the plan works.
+
+## The workout
+
+**Start** opens a set table for each lift: last time's set, kg, reps and a tick. The kg and reps start as
+grey numbers from last time; tap the tick to take them as they are, or type what you did first. A new kg
+on a set carries down to the sets below it. Then the page:
 
 - fills in next time's weight. When every set reaches the top of the rep range, it adds the smallest
   step (double progression);
-- charts each lift's heaviest set per session;
+- charts each lift's heaviest set per session (least assistance on the assisted chin-up, plotted so up
+  is stronger);
 - labels each lift **Stronger** when its latest session beats every one before it (more weight, or
   more reps at the same weight), and **Stalled** after three sessions without that.
 
-**Rest timer:** typing a set's reps starts the rest, 90 s after a main lift and 60 s after the others, in a
-bar at the bottom with **+30 s** and **Skip**. When it's up the phone buzzes (Android) and beeps.
+**Finish** saves every set that's ticked or has reps typed, and shows a summary: sets, kg lifted,
+minutes, and any lift that's stronger than ever. Finishing with sets not done asks once first.
+
+The workout in progress is kept in the browser as you go, so a reload, a locked phone or a closed tab
+doesn't lose it. The screen stays on during a workout where the browser allows it.
+
+**Rest timer:** ticking a set starts the rest, 90 s after a main lift and 60 s after the others, in a bar
+above the tabs with what's next, **−15**, **+30** and **Skip**. When it's up the phone buzzes (Android) and
+beeps. It carries on after a reload.
 
 **Signed in** (email and password), the log is saved online in Supabase, one row per session, and
 shows up on any device you sign in on. Row-level security means each account can only read and
@@ -47,9 +69,9 @@ with last time's weights. Signed in, a session saved offline waits on the phone 
 yet") and uploads on the next load, when the signal returns, or when you reopen the page. Add it to your
 home screen for an app icon (`manifest.webmanifest`).
 
-**Export backup** writes the log to a JSON file; **Import backup** merges one back in.
+**Export** (under Backup on the You tab) writes the log to a JSON file; **Import** merges one back in.
 
-**Copy for Claude** (under Check-in) copies the last 28 days as plain text: the plan, each session
+**Copy for Claude** (on the You tab) copies the last 28 days as plain text: the plan, each session
 logged, and every lift's first and latest sets with its Stronger/Stalled label. Paste it into Claude or
 another AI for a summary. Sessions start at your first log if that's later, so earlier weeks don't count
 as missed. Nothing is sent anywhere; it only goes to the clipboard.

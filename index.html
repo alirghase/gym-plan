@@ -554,7 +554,7 @@ button.day { cursor: pointer; }
         <p class="stats"><span><b>${s.lifts.length}</b> exercises</span><span><b>${sets}</b> sets</span><span><b>~45</b> min + stairs</span></p>
         ${restDay && !missed ? '<p class="small muted">Today is a rest day. Here’s what’s next.</p>' : ''}</div>
       ${doneToday ? `<div class="banner c-${s.id}"><span><b>Done today</b> · ${plural(setCount(doneToday.entries), 'set')} · ${kgText(volume(doneToday.entries))} kg</span><button class="btn" type="button" data-edit="${esc(doneToday.id)}">Edit</button></div>`
-        : store ? `<button class="btn primary big" type="button" data-start="${s.id}">Start ${esc(s.name.toLowerCase())}</button>` : ''}
+        : `<button class="btn primary big" type="button" data-start="${s.id}">Start ${esc(s.name.toLowerCase())}</button>`}
       ${warmupHtml(s, !doneToday)}
       <div class="card"><ol class="ex-list">${s.lifts.map((l) => {
         const sg = suggest(l);
@@ -717,6 +717,7 @@ button.day { cursor: pointer; }
       if (sets.length) entries[l.id] = sets;
     }
     if (!Object.keys(entries).length) { msg.className = 'msg err'; msg.textContent = 'Nothing to save yet. Tick a set, or type the reps you did.'; return; }
+    if (!store) { msg.className = 'msg err'; msg.textContent = 'This browser can’t save (a private window?). Sign in on the You tab, then tap Finish again. Your sets stay here.'; return; }
     document.querySelectorAll('[data-finish]').forEach((b) => { b.disabled = true; });
     msg.className = 'msg'; msg.textContent = 'Saving…';
     const row = { id: `${date}_${s.id}`, date, session: s.id, entries, savedAt: Date.now() };
