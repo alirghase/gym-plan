@@ -90,7 +90,8 @@ button.day { cursor: pointer; }
 .day[class*="c-"] .mark { border-color: var(--c); }
 .day.done .mark { background: var(--c, var(--green)); border-color: var(--c, var(--green)); color: var(--on-c); }
 .day.done .mark svg { width: 12px; height: 12px; }
-.day.off .mark { border-style: dashed; width: 10px; height: 10px; margin: 4px 0; }
+.day.off .mark { visibility: hidden; }
+.day.off { background: transparent; }
 .day.is-today { border-color: var(--fg); box-shadow: inset 0 0 0 1px var(--fg); }
 .day.picked { background: var(--field); }
 
@@ -206,7 +207,7 @@ button.day { cursor: pointer; }
 .restbar .rest-time { font: 700 34px/1 var(--display); font-variant-numeric: tabular-nums; min-width: 66px; }
 .restbar .rest-what { font-size: 13px; line-height: 1.3; min-width: 0; }
 .restbar .rest-what b { display: block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .7; }
-.restbar .rest-what span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.restbar .rest-what span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .restbar .btn { padding: 8px 10px; min-height: 40px; font-size: 16px; background: transparent; color: inherit; border-color: color-mix(in srgb, var(--bg) 35%, transparent); }
 .restbar .track { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: color-mix(in srgb, var(--bg) 20%, transparent); }
 .restbar .track span { display: block; height: 100%; background: var(--green); width: 100%; transform-origin: left; }
@@ -245,8 +246,8 @@ button.day { cursor: pointer; }
 .hist-top .when { font-size: 14px; color: var(--muted); white-space: nowrap; }
 .hist .meta { font-size: 13px; color: var(--muted); }
 .hist ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; font-size: 14px; }
-.hist li { display: flex; justify-content: space-between; gap: 12px; }
-.hist li span:last-child { font-variant-numeric: tabular-nums; color: var(--muted); text-align: right; }
+.hist li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: baseline; }
+.hist li span:last-child { font-variant-numeric: tabular-nums; color: var(--muted); text-align: right; white-space: nowrap; }
 .hist .waiting { color: var(--yellow); font-weight: 700; }
 
 /* you */
@@ -263,7 +264,7 @@ button.day { cursor: pointer; }
 <body>
 <div class="wrap">
   <header class="appbar">
-    <h1>Gym plan</h1>
+    <h1 id="title">Train</h1>
     <a class="sync" id="sync" href="#you">Loading…</a>
   </header>
   <p class="notice" id="db-notice" hidden></p>
@@ -280,22 +281,19 @@ button.day { cursor: pointer; }
     </section>
 
     <!-- PROGRESS -->
-    <section class="view" id="view-progress" aria-labelledby="prog-h" hidden>
-      <h2 id="prog-h">Getting stronger?</h2>
+    <section class="view" id="view-progress" aria-label="Progress" hidden>
       <div id="overview"></div>
       <div id="progress" style="display:grid;gap:20px"></div>
       <p class="small muted">Each chart is a lift’s heaviest set per session. <b>Stronger</b>: its latest best set beats every session before it (more weight, or more reps at the weight). <b>Stalled</b>: three sessions in a row without doing that.</p>
     </section>
 
     <!-- HISTORY -->
-    <section class="view" id="view-history" aria-labelledby="hist-h" hidden>
-      <h2 id="hist-h">History</h2>
+    <section class="view" id="view-history" aria-label="History" hidden>
       <div id="history" class="stack"></div>
     </section>
 
     <!-- YOU: account, backup, check-in, how the plan works -->
-    <section class="view" id="view-you" aria-labelledby="you-h" hidden>
-      <h2 id="you-h">You</h2>
+    <section class="view" id="view-you" aria-label="You" hidden>
       <div class="card account stack" id="account" aria-live="polite"><p class="small muted">Loading your log…</p></div>
 
       <div class="card stack">
@@ -327,7 +325,7 @@ button.day { cursor: pointer; }
   </main>
 </div>
 
-<div class="restbar" id="rest" hidden role="timer" aria-live="off"><span class="rest-time" id="rest-time">1:30</span><span class="rest-what"><b>Rest</b><span id="rest-what"></span></span><button class="btn" id="rest-less" type="button" aria-label="15 seconds less">−15</button><button class="btn" id="rest-more" type="button" aria-label="30 seconds more">+30</button><button class="btn" id="rest-skip" type="button">Skip</button><span class="track"><span id="rest-track"></span></span></div>
+<div class="restbar" id="rest" hidden role="timer" aria-live="off"><span class="rest-time" id="rest-time">1:30</span><span class="rest-what"><b>Up next</b><span id="rest-what"></span></span><button class="btn" id="rest-less" type="button" aria-label="15 seconds less">−15</button><button class="btn" id="rest-more" type="button" aria-label="30 seconds more">+30</button><button class="btn" id="rest-skip" type="button">Skip</button><span class="track"><span id="rest-track"></span></span></div>
 
 <footer class="tabbar">
   <nav aria-label="Sections">
@@ -479,13 +477,14 @@ button.day { cursor: pointer; }
   // Weight moved (kg × reps). Assisted lifts are left out: their kg is help, not load.
   const volume = (entries) => Object.entries(entries).reduce((v, [id, sets]) => v + (LIFTS[id]?.assist ? 0 : sets.reduce((n, s) => n + s.kg * s.reps, 0)), 0);
   const setCount = (entries) => Object.values(entries).reduce((n, sets) => n + sets.length, 0);
-  const kgText = (n) => (n >= 10000 ? `${fmt(Math.round(n / 100) / 10)}k` : fmt(Math.round(n)));
+  const kgText = (n) => (n >= 10000 ? `${fmt(Math.round(n / 100) / 10)}k` : Math.round(n).toLocaleString('en-GB'));
 
   // ---- tabs ----
   const TABS = ['train', 'progress', 'history', 'you'];
   function showTab(tab, scroll = true) {
     if (!TABS.includes(tab)) tab = 'train';
     for (const t of TABS) $(`view-${t}`).hidden = t !== tab;
+    $('title').textContent = { train: 'Train', progress: 'Progress', history: 'History', you: 'You' }[tab];
     document.querySelectorAll('.tabbar a').forEach((a) => { if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     if (scroll) window.scrollTo({ top: 0, behavior: 'instant' });
   }
@@ -534,12 +533,16 @@ button.day { cursor: pointer; }
     const today = todayKey(), wd = new Date().getDay();
     const doneToday = logs.find((l) => l.id === `${today}_${s.id}`);
     const sets = s.lifts.reduce((n, l) => n + l.sets, 0);
-    const when = s.wd === wd ? `Today · ${s.day}` : s.day;
+    const ahead = (s.wd - wd + 7) % 7;
+    const missed = missedThisWeek().some((m) => m.id === s.id);
+    const when = ahead === 0 ? `Today · ${s.day}` : missed ? `Missed · ${s.day}` : ahead === 1 ? `Tomorrow · ${s.day}` : s.day;
+    const restDay = !BY_WD[wd] && !loggedOn(today).length;
     return `<article class="stack c-${s.id}" style="gap:16px">
       <div class="s-head"><p class="eyebrow">${esc(when)}</p><h2>${esc(s.name)}</h2>
-        <p class="stats"><span><b>${s.lifts.length}</b> exercises</span><span><b>${sets}</b> sets</span><span><b>~45</b> min + stairs</span></p></div>
-      ${doneToday ? `<div class="banner c-${s.id}"><span>Done today: <b>${plural(setCount(doneToday.entries), 'set')}</b>.</span><button class="btn" type="button" data-edit="${esc(doneToday.id)}">Edit</button></div>` : ''}
-      ${store ? `<button class="btn primary big" type="button" data-start="${s.id}">${doneToday ? 'Log it again' : `Start ${esc(s.name.toLowerCase())}`}</button>` : ''}
+        <p class="stats"><span><b>${s.lifts.length}</b> exercises</span><span><b>${sets}</b> sets</span><span><b>~45</b> min + stairs</span></p>
+        ${restDay && !missed ? '<p class="small muted">Today is a rest day. Here’s what’s next.</p>' : ''}</div>
+      ${doneToday ? `<div class="banner c-${s.id}"><span><b>Done today</b> · ${plural(setCount(doneToday.entries), 'set')} · ${kgText(volume(doneToday.entries))} kg</span><button class="btn" type="button" data-edit="${esc(doneToday.id)}">Edit</button></div>`
+        : store ? `<button class="btn primary big" type="button" data-start="${s.id}">Start ${esc(s.name.toLowerCase())}</button>` : ''}
       ${warmupHtml(s, !doneToday)}
       <div class="card"><ol class="ex-list">${s.lifts.map((l) => {
         const sg = suggest(l);
@@ -553,7 +556,7 @@ button.day { cursor: pointer; }
   }
   function warmupHtml(s, open) {
     const first = s.lifts[0];
-    return `<details class="warmup c-${s.id}"${open ? ' open' : ''}><summary><span>Warm-up <span class="sub">· 8 kg dumbbells · 5 min</span></span></summary>
+    return `<details class="warmup c-${s.id}" data-keep="warmup"${open ? ' open' : ''}><summary><span>Warm-up <span class="sub">· 8 kg dumbbells · 5 min</span></span></summary>
       <div class="wu-body"><ul>${s.warmup.map((m) => `<li>${esc(m.name)}<span>${esc(m.reps)}</span></li>`).join('')}</ul>
       <p class="wu-note">${esc(WARMUP.rounds)} ${first.main ? `Then one easy set of ${esc(first.name.toLowerCase())} ${first.assist ? 'with extra assistance' : 'at about half your working weight'}.` : ''}</p></div></details>`;
   }
@@ -601,7 +604,7 @@ button.day { cursor: pointer; }
         return `<section class="card ex c-${s.id}" id="ex-${l.id}" data-ex="${l.id}">
           <div class="ex-head"><h3><span class="n">${n + 1}</span>${esc(l.name)}${l.main ? '<span class="main-tag">Main</span>' : ''}</h3><span class="rx">${l.sets} × ${l.lo}–${l.hi}</span></div>
           <p class="note${h.sg.up ? ' up' : ''}">${esc(h.sg.note)}</p>
-          <details class="cuebox"><summary>How to do it</summary><p>${esc(l.cue)}</p></details>
+          <details class="cuebox" data-keep="cue-${l.id}"><summary>How to do it</summary><p>${esc(l.cue)}</p></details>
           <div class="sets" role="group" aria-label="${esc(l.name)} sets">
             <div class="set head" aria-hidden="true"><span>Set</span><span>Last</span><span>${l.assist ? 'Assist' : 'kg'}</span><span>Reps</span><span>Done</span></div>
             ${rows.map((r, i) => {
@@ -663,14 +666,19 @@ button.day { cursor: pointer; }
     const order = lifts.flatMap((l) => active.sets[l.id].map((r, j) => ({ l, j, r })));
     const at = order.findIndex((x) => x.l.id === liftId && x.j === i);
     const n = [...order.slice(at + 1), ...order.slice(0, at)].find((x) => !x.r.done);
-    return n ? `Next: ${n.l.name}, set ${n.j + 1}` : '';
+    return n ? `${n.l.name}, set ${n.j + 1}` : '';
   }
   function renderTrain(force) {
-    if (active && !force) { renderWeek(); return; }   // never redraw a workout someone is typing in
+    // A workout redraws when new data arrives (its grey hints come from the log), but never while someone is typing in it.
+    if (active && !force && document.activeElement?.dataset?.f) { renderWeek(); return; }
     const el = $('train');
     $('tab-live').hidden = !active || !!active.edit;
     if (summary) el.innerHTML = summaryHtml();
-    else if (active) { el.innerHTML = workoutHtml(); updateCounts(); }
+    else if (active) {
+      const opened = [...el.querySelectorAll('details[open][data-keep]')].map((d) => d.dataset.keep);
+      el.innerHTML = workoutHtml(); updateCounts();
+      for (const k of opened) el.querySelector(`details[data-keep="${k}"]`)?.setAttribute('open', '');
+    }
     else el.innerHTML = previewHtml(SESSION[picked || defaultSession()]);
     renderWeek();
   }
@@ -885,11 +893,13 @@ button.day { cursor: pointer; }
 
   // ---- events ----
   $('copy-ai').addEventListener('click', copyCheckin);
-  let armed = null, armTimer = null;
+  // Two taps for anything that loses data: the first relabels the button for 4 seconds, the second does it.
+  let armed = null, armBtn = null, armOld = '', armTimer = null;
+  const disarm = () => { clearTimeout(armTimer); if (armBtn?.isConnected) armBtn.textContent = armOld; armed = null; armBtn = null; };
   const arm = (b, id, text) => {
-    if (armed === id) return true;
-    armed = id; b.textContent = text;
-    clearTimeout(armTimer); armTimer = setTimeout(() => { armed = null; renderHistory(); if (active) { const d = document.querySelector('[data-discard]'); if (d) d.textContent = active.edit ? 'Cancel' : 'Discard'; } }, 4000);
+    if (armed === id) { clearTimeout(armTimer); armed = null; armBtn = null; return true; }
+    disarm(); armed = id; armBtn = b; armOld = b.textContent; b.textContent = text;
+    armTimer = setTimeout(disarm, 4000);
     return false;
   };
   document.addEventListener('click', async (e) => {
@@ -899,11 +909,16 @@ button.day { cursor: pointer; }
     if (d.pick) { if (active) return; picked = d.pick; summary = null; renderTrain(true); if (b.closest('#nudge') || b.closest('#week')) $('train').scrollIntoView({ block: 'start' }); }
     else if (d.start) startWorkout(d.start);
     else if (d.tick) { const [id, i] = d.tick.split(':'); tick(id, Number(i)); }
-    else if ('finish' in d) finish();
-    else if ('discard' in d) {
+    else if ('finish' in d) {
+      // Sets neither ticked nor given reps aren't saved: say so once before finishing.
+      const left = Object.values(active.sets).flat().filter((r) => !r.done && !(num(r.reps) > 0)).length;
+      if (left && armed !== 'finish') { $('wo-msg').className = 'msg'; $('wo-msg').textContent = `${plural(left, 'set')} not done won’t be saved. Tap Finish again to save the rest.`; }
+      if (left && !arm(b, 'finish', 'Finish anyway')) return;
+      finish();
+    } else if ('discard' in d) {
       const dirty = !active.edit && Object.values(active.sets).flat().some((r) => r.done || r.kg || r.reps);
       if (dirty && !arm(b, 'discard', 'Tap again to discard')) return;
-      armed = null; active = null; saveDraft(); stopRest(); renderTrain(true);
+      active = null; saveDraft(); stopRest(); renderTrain(true);
     } else if ('doneSummary' in d) { summary = null; renderTrain(true); }
     else if ('histAll' in d) { histAll = true; renderHistory(); }
     else if (d.edit) {
@@ -914,7 +929,7 @@ button.day { cursor: pointer; }
       startWorkout(l.session, l.date);
     } else if (d.del) {
       if (!arm(b, d.del, 'Tap again to delete')) return;
-      armed = null; b.disabled = true;
+      b.disabled = true;
       if (store === cloud) setOutbox(outbox().filter((r) => r.id !== d.del));
       try { await store.del(d.del); } catch { b.disabled = false; b.textContent = 'Couldn’t delete. Tap to retry'; return; }
       reload();
