@@ -274,7 +274,20 @@ button.day { cursor: pointer; }
 .account input { font: 17px var(--body); padding: 11px 12px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--field); color: var(--fg); width: 100%; min-width: 0; }
 .account .row .btn { flex: 1; }
 .copybox { width: 100%; font: 14px/1.45 var(--body); padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--field); color: var(--fg); }
-.rules { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 15px; }
+/* "How the plan works": one idea per slide, swiped sideways */
+.slides { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 0 -16px; overscroll-behavior-x: contain; }
+.slides::-webkit-scrollbar { display: none; }
+.slide { flex: 0 0 100%; scroll-snap-align: start; padding: 18px 16px 6px; display: grid; gap: 6px; align-content: start; min-height: 190px; }
+.slide .big { font: 700 44px/1 var(--display); color: var(--c, var(--fg)); letter-spacing: .01em; }
+.slide h3 { font-size: 24px; }
+.slide .muted { font-size: 16px; max-width: 32ch; }
+.slide .days { display: flex; gap: 6px; margin: 4px 0; }
+.slide .days span { flex: 1; display: grid; gap: 2px; text-align: center; font: 600 13px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); border-top: 4px solid var(--c); background: var(--field); border-radius: 6px; padding: 8px 2px; }
+.slide .days b { font-size: 18px; letter-spacing: 0; text-transform: none; color: var(--fg); }
+.dots { display: flex; justify-content: center; gap: 2px; }
+.dots button { width: 28px; height: 28px; border: 0; background: none; padding: 0; cursor: pointer; display: grid; place-items: center; }
+.dots button::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--line); transition: width .2s; }
+.dots button[aria-current="true"]::before { width: 20px; border-radius: 4px; background: var(--fg); }
 .sec-title { font-family: var(--display); font-size: 22px; font-weight: 700; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
@@ -331,16 +344,34 @@ button.day { cursor: pointer; }
       </div>
 
       <div class="card stack">
-        <p class="sec-title">How the plan works</p>
-        <ul class="rules">
-          <li>Four sessions a week: Full body on Wednesday, Pull on Friday, Legs on Saturday, Push on Sunday. About 45 minutes of weights, then 30 minutes on the stairmaster.</li>
-          <li>Start with the warm-up on the session’s card: it works the muscles that day trains.</li>
-          <li>Rest 90 s after the main lift, 60 s after the others. Tick a set and the timer starts.</li>
-          <li>Use the same weight until every set reaches the top of its rep range, then add the smallest jump. The app tells you when.</li>
-          <li>Machine taken, or a lift doesn’t suit you today? Tap <b>Swap</b> on it for an easier, machine or dumbbell alternative. A swap is logged under its own name, so its weights don’t mix into the main lift’s chart.</li>
-          <li>Each main lift has a <b>goal</b>: where a fit, athletic 78 kg man would be (Strength Level’s Intermediate). Progress shows how close you are.</li>
-          <li>Missed one? Do it on the next gym day. Wednesday’s legs stay light, so Saturday’s leg day is the hard one.</li>
-        </ul>
+        <div class="row" style="justify-content:space-between"><p class="sec-title">How the plan works</p><span class="small muted" id="slide-count" aria-hidden="true">1 / 7</span></div>
+        <!-- One idea per slide: swipe, or tap the dots. -->
+        <div class="slides" id="slides" tabindex="0" role="region" aria-roledescription="carousel" aria-label="How the plan works">
+          <section class="slide" aria-roledescription="slide" aria-label="1 of 7">
+            <p class="big">4 days</p><h3>A week</h3>
+            <p class="days"><span class="c-full">Wed<b>Full</b></span><span class="c-pull">Fri<b>Pull</b></span><span class="c-legs">Sat<b>Legs</b></span><span class="c-push">Sun<b>Push</b></span></p>
+            <p class="muted">45 min weights, then 30 min stairs.</p>
+          </section>
+          <section class="slide c-full" aria-roledescription="slide" aria-label="2 of 7">
+            <p class="big">5 min</p><h3>Warm up first</h3><p class="muted">The warm-up on each session’s card works the muscles that day trains.</p>
+          </section>
+          <section class="slide c-push" aria-roledescription="slide" aria-label="3 of 7">
+            <p class="big">90 s · 60 s</p><h3>Rest</h3><p class="muted">90 s after the main lift, 60 s after the rest. Tick a set and the timer starts.</p>
+          </section>
+          <section class="slide c-legs" aria-roledescription="slide" aria-label="4 of 7">
+            <p class="big">▲ Top of range</p><h3>Earn the next weight</h3><p class="muted">Every set at the top of its reps? Add the smallest step. The app tells you when.</p>
+          </section>
+          <section class="slide c-pull" aria-roledescription="slide" aria-label="5 of 7">
+            <p class="big">⇄ Swap</p><h3>Machine taken?</h3><p class="muted">Tap Swap for an easier, machine or dumbbell option. It gets its own chart.</p>
+          </section>
+          <section class="slide c-full" aria-roledescription="slide" aria-label="6 of 7">
+            <p class="big">Goal</p><h3>Fit, athletic, 78 kg</h3><p class="muted">Each main lift has a target. Progress shows how close you are.</p>
+          </section>
+          <section class="slide c-push" aria-roledescription="slide" aria-label="7 of 7">
+            <p class="big">Missed one?</p><h3>Do it next gym day</h3><p class="muted">Wednesday’s legs stay light, so Saturday is the hard leg day.</p>
+          </section>
+        </div>
+        <div class="dots" id="dots" role="group" aria-label="Choose a slide"></div>
         <p class="small muted">Plan started 17 October 2026.</p>
       </div>
     </section>
@@ -1072,6 +1103,22 @@ button.day { cursor: pointer; }
 
   // ---- events ----
   $('copy-ai').addEventListener('click', copyCheckin);
+
+  // ---- plan slides ----
+  // Swipe sideways (scroll snap does the paging); the dots and the counter follow, and tapping a dot or
+  // pressing an arrow key moves to that slide.
+  {
+    const box = $('slides'), slides = [...box.children];
+    $('dots').innerHTML = slides.map((_, i) => `<button type="button" data-slide="${i}" aria-label="Slide ${i + 1}"></button>`).join('');
+    const dots = [...$('dots').children];
+    const at = () => Math.round(box.scrollLeft / Math.max(1, box.clientWidth));
+    const mark = () => { const i = at(); dots.forEach((d, j) => d.setAttribute('aria-current', String(i === j))); $('slide-count').textContent = `${i + 1} / ${slides.length}`; };
+    const go = (i) => box.scrollTo({ left: Math.max(0, Math.min(slides.length - 1, i)) * box.clientWidth });
+    box.addEventListener('scroll', mark, { passive: true });
+    $('dots').addEventListener('click', (e) => { const b = e.target.closest('[data-slide]'); if (b) go(Number(b.dataset.slide)); });
+    box.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); go(at() + (e.key === 'ArrowRight' ? 1 : -1)); } });
+    mark();
+  }
   // Two taps for anything that loses data: the first relabels the button for 4 seconds, the second does it.
   let armed = null, armBtn = null, armOld = '', armTimer = null;
   const disarm = () => { clearTimeout(armTimer); if (armBtn?.isConnected) armBtn.textContent = armOld; armed = null; armBtn = null; };
