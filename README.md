@@ -46,6 +46,19 @@ on a set carries down to the sets below it. Then the page:
 - labels each lift **Stronger** when its latest session beats every one before it (more weight, or
   more reps at the same weight), and **Stalled** after three sessions without that.
 
+**Swap:** every lift has one to three alternatives (easier, machine or dumbbell), listed under it on Train
+and behind **Swap** on its card in the workout. A swap keeps the slot's sets and reps but is logged under its
+own name, with its own history and chart, so dumbbell weights never mix into a machine lift's line. Editing a
+session puts its swaps back.
+
+**Goals:** each main lift shows where a fit, athletic 78 kg man would be: the Intermediate one-rep max for
+men on [Strength Level](https://strengthlevel.com/strength-standards) (stronger than half the lifts its
+users log), read between its 75 kg and 80 kg rows in December 2026. It's shown as a set in the lift's own
+rep range, using Epley's formula (1RM = kg × (1 + reps / 30)), and Progress shows how close your best set
+ever is. The chin-up goal is no assistance, then 13 in a row; the push-up check is 39. Strength Level has no
+standard for the rear-delt, incline, pullover, back extension or crunch, so those have none. The standards
+come from users' own logs, and machines differ from gym to gym, so treat machine goals as rough.
+
 **Finish** saves every set that's ticked or has reps typed, and shows a summary: sets, kg lifted,
 minutes, and any lift that's stronger than ever. Finishing with sets not done asks once first.
 

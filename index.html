@@ -138,6 +138,20 @@ button.day { cursor: pointer; }
 .ex-item .last b { font-variant-numeric: tabular-nums; }
 .up-tag { color: var(--green); font-weight: 700; }
 .main-tag { font-family: var(--display); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--c); border: 1.5px solid var(--c); border-radius: 4px; padding: 0 5px; margin-left: 6px; vertical-align: 2px; white-space: nowrap; }
+.ex-item .goal, .ex-item .alts { grid-column: 2 / -1; font-size: 14px; }
+.ex-item .alts { color: var(--muted); }
+.ex-item .alts i { font-style: normal; font-size: 12px; text-transform: lowercase; border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; white-space: nowrap; }
+.ex-tools { display: flex; flex-wrap: wrap; gap: 0 18px; align-items: start; }
+.ex-tools .cuebox[open] { flex-basis: 100%; }
+.swaps { display: grid; gap: 6px; padding-top: 6px; }
+.swap-btn { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; text-align: left; font: inherit; font-size: 15px; color: var(--fg); background: var(--field); border: 1.5px solid transparent; border-radius: 8px; padding: 10px 12px; cursor: pointer; min-height: 44px; }
+.swap-btn span { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.swap-btn[aria-pressed="true"] { border-color: var(--c); background: var(--surface); }
+.swap-btn:disabled { opacity: .5; cursor: default; }
+.goal-row { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.goal-row b { color: var(--fg); }
+.goal-bar { height: 6px; border-radius: 3px; background: var(--field); overflow: hidden; margin-top: -4px; }
+.goal-bar span { display: block; height: 100%; background: var(--c); border-radius: 3px; }
 .finisher { font-size: 14px; color: var(--muted); display: flex; gap: 8px; align-items: baseline; }
 .finisher b { color: var(--fg); }
 
@@ -290,7 +304,7 @@ button.day { cursor: pointer; }
       <div id="overview"></div>
       <div class="chips" id="prog-chips" role="group" aria-label="Show lifts from"></div>
       <div id="progress" style="display:grid;gap:20px"></div>
-      <p class="small muted" id="prog-foot">Each chart is a lift’s heaviest set per session (least assistance on the assisted chin-up, so up is stronger on every chart). <b>Week streak</b>: weeks in a row with all four sessions done. <b>Stronger</b>: its latest best set beats every session before it (more weight, or more reps at the weight). <b>Stalled</b>: three sessions in a row without doing that.</p>
+      <p class="small muted" id="prog-foot">Each chart is a lift’s heaviest set per session (least assistance on the assisted chin-up, so up is stronger on every chart). <b>Week streak</b>: weeks in a row with all four sessions done. <b>Goals</b>: the Intermediate level for a 78 kg man on Strength Level (stronger than half the lifts its users log), shown as a set in each lift’s rep range; the bar compares your best set ever, as an estimated one-rep max. Machines differ, so machine goals are rough. Two bodyweight checks at the same level: 13 chin-ups and 39 push-ups in a row. <b>Stronger</b>: its latest best set beats every session before it (more weight, or more reps at the weight). <b>Stalled</b>: three sessions in a row without doing that.</p>
     </section>
 
     <!-- HISTORY -->
@@ -323,6 +337,8 @@ button.day { cursor: pointer; }
           <li>Start with the warm-up on the session’s card: it works the muscles that day trains.</li>
           <li>Rest 90 s after the main lift, 60 s after the others. Tick a set and the timer starts.</li>
           <li>Use the same weight until every set reaches the top of its rep range, then add the smallest jump. The app tells you when.</li>
+          <li>Machine taken, or a lift doesn’t suit you today? Tap <b>Swap</b> on it for an easier, machine or dumbbell alternative. A swap is logged under its own name, so its weights don’t mix into the main lift’s chart.</li>
+          <li>Each main lift has a <b>goal</b>: where a fit, athletic 78 kg man would be (Strength Level’s Intermediate). Progress shows how close you are.</li>
           <li>Missed one? Do it on the next gym day. Wednesday’s legs stay light, so Saturday’s leg day is the hard one.</li>
         </ul>
         <p class="small muted">Plan started 17 October 2026.</p>
@@ -416,6 +432,96 @@ button.day { cursor: pointer; }
   for (const s of PLAN) s.lifts = s.lifts.map((l) => ({ ...LIFTS[l.id], cue: l.cue }));
   const SESSION = Object.fromEntries(PLAN.map((s) => [s.id, s]));
   const BY_WD = Object.fromEntries(PLAN.map((s) => [s.wd, s]));
+
+  // Alternatives: an easier, machine or dumbbell swap for each lift, for when the machine is taken or a lift
+  // doesn't suit you that day. A swap keeps the slot's sets and reps but logs under its own name, so its weights
+  // never mix into the chart of the lift it stands in for. Bodyweight swaps start at 0 kg.
+  const ALT = {
+    'smith-squat': { name: 'Smith machine squat', tag: 'Machine', cue: 'Feet a little in front of the bar, shoulder-width. Sit down between your heels, then drive up.' },
+    'goblet-squat': { name: 'Goblet squat', tag: 'Dumbbell · easier', step: 2, cue: 'One dumbbell held at your chest. Sit down between your heels, chest up, then stand. Log the dumbbell.' },
+    'db-split-squat': { name: 'Dumbbell split squat', tag: 'Dumbbell', step: 2, cue: 'Log the weight of one dumbbell. Long stance, back knee down towards the floor, front heel down. Do every rep on one leg, then the other.' },
+    'db-rdl': { name: 'Dumbbell Romanian deadlift', tag: 'Dumbbell', step: 2, cue: 'Log the weight of one dumbbell. Soft knees, push your hips back, dumbbells close to your legs, flat back.' },
+    'smith-hip-thrust': { name: 'Smith machine hip thrust', tag: 'Machine', cue: 'Upper back on a bench, bar over your hips on a pad. Drive your hips up until your body is flat, squeeze, lower slowly.' },
+    'leg-press-quads': { name: 'Leg press, feet low and narrow', tag: 'Machine', cue: 'Feet low on the platform, hip-width, so the knees travel forwards. Works the front of the thigh like the extension.' },
+    'heel-goblet': { name: 'Goblet squat, heels raised', tag: 'Dumbbell', step: 2, cue: 'Heels on a small plate, one dumbbell at your chest, knees forwards over the toes, upright body.' },
+    'lying-leg-curl': { name: 'Lying leg curl', tag: 'Machine', cue: 'Hips pressed into the pad, curl all the way up, slow on the way down.' },
+    'db-leg-curl': { name: 'Dumbbell leg curl', tag: 'Dumbbell · easier', step: 2, cue: 'Lie face down on a bench, one dumbbell held between your feet. Curl it up, lower slowly.' },
+    'leg-press-calf': { name: 'Calf press on the leg press', tag: 'Machine', cue: 'Balls of your feet on the bottom edge of the platform, knees straight. Full stretch, push, one-second pause.' },
+    'db-calf': { name: 'Single-leg dumbbell calf raise', tag: 'Dumbbell', step: 2, cue: 'Log the dumbbell. Ball of one foot on a step, hold something for balance. Full stretch at the bottom.' },
+    'smith-ohp': { name: 'Smith machine shoulder press', tag: 'Machine', cue: 'Seated, bench upright, bar in front of your face. Press to just short of locking out.' },
+    'db-ohp': { name: 'Seated dumbbell shoulder press', tag: 'Dumbbell', step: 2, cue: 'Log the weight of one dumbbell. Back on an upright bench, press up and slightly in, lower to chin height.' },
+    'db-rear-fly': { name: 'Chest-supported dumbbell rear-delt fly', tag: 'Dumbbell', step: 2, cue: 'Log one dumbbell. Lie face down on an incline bench, arms long, raise them out to the sides, pause.' },
+    'band-pull-apart': { name: 'Band pull-apart', tag: 'Easier', start: 0, cue: 'Log 0 kg. Hold a band at shoulder height, arms straight, pull it apart until it touches your chest.' },
+    'db-bench': { name: 'Dumbbell bench press', tag: 'Dumbbell', step: 2, cue: 'Log the weight of one dumbbell. Shoulder blades pinched, lower to the sides of your chest, elbows about 45°.' },
+    'chest-press': { name: 'Seated chest press machine', tag: 'Machine', cue: 'Handles at mid-chest height, back flat on the pad, press without locking out.' },
+    'push-up': { name: 'Push-ups', tag: 'Easier', start: 0, cue: 'Log 0 kg. Body straight, chest to a fist’s height off the floor. On your knees counts.' },
+    'db-incline': { name: 'Incline dumbbell press', tag: 'Dumbbell', step: 2, cue: 'Log the weight of one dumbbell. Bench at about 30°, lower to your upper chest.' },
+    'smith-incline': { name: 'Smith machine incline press', tag: 'Machine', cue: 'Bench at about 30° under the bar, lower to your upper chest.' },
+    'db-fly': { name: 'Dumbbell fly', tag: 'Dumbbell', step: 2, cue: 'Log the weight of one dumbbell. Flat bench, slight bend in the elbows, wide arc down to a stretch, squeeze back up.' },
+    'machine-lat-raise': { name: 'Lateral raise machine', tag: 'Machine', cue: 'Pads on the outside of your elbows, raise to shoulder height, lower slowly.' },
+    'seated-lat-raise': { name: 'Seated dumbbell lateral raise', tag: 'Easier', step: 2, cue: 'Log one dumbbell. Sitting stops you swinging. Lead with the elbows, stop at shoulder height.' },
+    'db-overhead-ext': { name: 'Overhead dumbbell triceps extension', tag: 'Dumbbell', step: 2, cue: 'Log the dumbbell. Seated, one dumbbell in both hands behind your head, elbows pointing up, straighten your arms.' },
+    'dip-machine': { name: 'Seated dip machine', tag: 'Machine', cue: 'Elbows tucked in, push down until your arms are straight, slow on the way up.' },
+    'underhand-pulldown': { name: 'Underhand lat pulldown', tag: 'Machine · easier', cue: 'Palms facing you, shoulder-width. Pull the bar to your upper chest, elbows down to your sides.' },
+    'negative-chin': { name: 'Slow negative chin-ups', tag: 'Easier', start: 0, cue: 'Log 0 kg. Step up so your chin is over the bar, then lower yourself over 3–5 seconds. Count each lowering as a rep.' },
+    'db-chest-row': { name: 'Chest-supported dumbbell row', tag: 'Dumbbell', step: 2, cue: 'Log the weight of one dumbbell. Lie face down on an incline bench, row the dumbbells to your ribs, squeeze.' },
+    'machine-row': { name: 'Seated row machine', tag: 'Machine', cue: 'Chest on the pad, pull the handles to your ribs, elbows close, one-second squeeze.' },
+    'db-row': { name: 'Single-arm dumbbell row', tag: 'Dumbbell', step: 2, cue: 'Log the dumbbell. One hand and knee on a bench, pull the dumbbell to your hip, back flat. All reps one side, then the other.' },
+    'iso-pulldown': { name: 'Iso-lateral front pulldown', tag: 'Machine', cue: 'Thighs under the pads, pull the handles down to your shoulders, elbows to your sides.' },
+    'db-pullover': { name: 'Dumbbell pullover', tag: 'Dumbbell', step: 2, cue: 'Log the dumbbell. Lie across a bench, one dumbbell over your chest, lower it behind your head with soft elbows, pull it back.' },
+    'preacher-curl': { name: 'Machine preacher curl', tag: 'Machine', cue: 'Armpits tight to the top of the pad, curl up, lower all the way down slowly.' },
+    'concentration-curl': { name: 'Concentration curl', tag: 'Easier', step: 2, cue: 'Log the dumbbell. Seated, elbow braced against your inner thigh, one arm at a time.' },
+    'cross-hammer': { name: 'Cross-body hammer curl', tag: 'Dumbbell', step: 2, cue: 'Log one dumbbell. Thumbs up, curl across your body towards the other shoulder.' },
+    'back-ext-machine': { name: 'Back extension machine', tag: 'Machine', cue: 'Seated, pad across your upper back. Push back until you’re upright, slow on the return.' },
+    'bird-dog': { name: 'Bird dog', tag: 'Easier', start: 0, cue: 'Log 0 kg. On hands and knees, reach one arm forwards and the other leg back, hold two seconds, swap. Each side is one rep.' },
+    'knee-raise': { name: 'Captain’s chair knee raise', tag: 'Machine', start: 0, cue: 'Log 0 kg, or a dumbbell between your feet. Back on the pad, raise your knees to your chest, lower slowly.' },
+    'dead-bug': { name: 'Dead bug', tag: 'Easier', start: 0, cue: 'Log 0 kg. On your back, arms up, knees bent. Lower one arm and the opposite leg towards the floor, back flat, swap.' },
+  };
+  const ALTS = {
+    'hack-squat': ['smith-squat', 'goblet-squat'], 'leg-press': ['smith-squat', 'db-split-squat'], 'leg-press-light': ['goblet-squat', 'smith-squat'],
+    'smith-rdl': ['db-rdl', 'smith-hip-thrust'], 'leg-ext': ['leg-press-quads', 'heel-goblet'], 'leg-curl': ['lying-leg-curl', 'db-leg-curl'],
+    calf: ['leg-press-calf', 'db-calf'], viking: ['smith-ohp', 'db-ohp'], 'shoulder-press': ['db-ohp', 'smith-ohp'],
+    'rear-delt': ['db-rear-fly', 'band-pull-apart'], 'iso-chest': ['db-bench', 'chest-press', 'push-up'], 'iso-incline': ['db-incline', 'smith-incline'],
+    'pec-fly': ['db-fly'], 'db-lat-raise': ['machine-lat-raise', 'seated-lat-raise'], pushdown: ['db-overhead-ext', 'dip-machine'],
+    'assisted-chin': ['underhand-pulldown', 'negative-chin'], 'iso-row': ['db-chest-row', 'machine-row'], 'wide-pulldown': ['db-row', 'iso-pulldown'],
+    pullover: ['db-pullover'], 'db-curl': ['preacher-curl', 'concentration-curl'], 'hammer-curl': ['cross-hammer', 'preacher-curl'],
+    'back-ext': ['back-ext-machine', 'bird-dog'], 'reverse-crunch': ['knee-raise', 'dead-bug'],
+  };
+  for (const [pid, ids] of Object.entries(ALTS)) for (const id of ids) if (!LIFTS[id]) {
+    const p = LIFTS[pid], a = ALT[id];
+    LIFTS[id] = { ...p, ...a, id, start: a.start ?? null, step: a.step ?? p.step, assist: false, alt: true, parent: pid };
+  }
+  // A slot in today's workout: the planned lift, or the swap chosen for it, with the slot's sets and reps.
+  const slotLift = (l) => { const a = active?.swap?.[l.id]; return a && LIFTS[a] ? { ...LIFTS[a], sets: l.sets, lo: l.lo, hi: l.hi, main: l.main } : l; };
+
+  // Benchmarks for a fit, athletic 78 kg man: Strength Level's Intermediate one-rep max for men (stronger than
+  // half the lifts its users log), read between its 75 kg and 80 kg bodyweight rows (strengthlevel.com, Dec 2026).
+  // Each is shown as a working set in the lift's own rep range, using Epley: 1RM = kg × (1 + reps / 30).
+  // Strength Level lists no standard for the rear-delt, incline, pullover, back extension and crunch machines.
+  // Machines differ from gym to gym, so treat machine goals as rough.
+  const GOALS = { 'hack-squat': 149, 'leg-press': 224, 'smith-rdl': 122, 'leg-ext': 101, 'leg-curl': 81, calf: 138, viking: 74, 'shoulder-press': 74,
+    'iso-chest': 87, 'pec-fly': 87, 'db-lat-raise': 16, pushdown: 55, 'iso-row': 85, 'wide-pulldown': 83, 'db-curl': 22, 'hammer-curl': 24 };
+  const CHIN_GOAL = 13;   // Intermediate chin-ups in one set, same source (push-ups: 39, in the Progress note)
+  const e1rm = (sets) => Math.max(...sets.map((s) => s.kg * (1 + s.reps / 30)));
+  function goalFor(l) {
+    if (l.id === 'assisted-chin') return { text: `no assistance, then ${CHIN_GOAL} in a row` };
+    const orm = GOALS[l.id];
+    if (!orm) return null;
+    const r = l.step === 2 ? 1 : 2.5;
+    const kg = Math.round(orm / (1 + l.hi / 30) / r) * r;
+    return { orm, kg, text: `${fmt(kg)} kg × ${l.hi}` };
+  }
+  const goalLifts = () => Object.values(LIFTS).filter((l) => !l.alt && goalFor(l));
+  // How far along the goal is, 0 to 1, from the best set ever logged.
+  function goalShare(l) {
+    const h = history(l.id), g = goalFor(l);
+    if (!h.length || !g) return null;
+    if (l.id === 'assisted-chin') {
+      const free = h.flatMap((x) => x.sets).filter((s) => s.kg === 0);
+      return free.length ? Math.min(1, Math.max(...free.map((s) => s.reps)) / CHIN_GOAL) : null;
+    }
+    return Math.min(1, Math.max(...h.map((x) => e1rm(x.sets))) / g.orm);
+  }
   const restFor = (l) => (l.main ? 90 : 60);
 
   const $ = (id) => document.getElementById(id);
@@ -560,8 +666,10 @@ button.day { cursor: pointer; }
         const sg = suggest(l);
         const last = sg.last ? `Last: <b>${esc(setsText(sg.last.sets))}</b>${sg.up ? ` · <span class="up-tag">next ${fmt(sg.kg)} kg ${l.assist ? '▼' : '▲'}</span>` : ''}`
           : l.start != null ? `Start at <b>${fmt(l.start)} kg</b>${l.assist ? ' of assistance' : ''}` : '';
+        const g = goalFor(l), alts = ALTS[l.id] || [];
         return `<li class="ex-item"><span class="name">${esc(l.name)}${l.main ? '<span class="main-tag">Main</span>' : ''}</span><span class="rx">${l.sets} × ${l.lo}–${l.hi}</span>
-          ${last ? `<span class="last">${last}</span>` : ''}<span class="cue">${esc(l.cue)}</span></li>`;
+          ${last ? `<span class="last">${last}</span>` : ''}${g ? `<span class="goal">Goal: <b>${esc(g.text)}</b></span>` : ''}<span class="cue">${esc(l.cue)}</span>
+          ${alts.length ? `<span class="alts">Or: ${alts.map((id) => `${esc(LIFTS[id].name)} <i>${esc(LIFTS[id].tag.toLowerCase())}</i>`).join(' · ')}</span>` : ''}</li>`;
       }).join('<li aria-hidden="true" style="border-top:1px solid var(--line);margin:4px 0 4px 42px"></li>')}</ol></div>
       <p class="finisher"><b>Then</b> ${esc(s.finisher)}</p>
     </article>`;
@@ -589,9 +697,15 @@ button.day { cursor: pointer; }
     const s = SESSION[sid];
     const existing = logs.find((l) => l.id === `${date}_${sid}`);
     // `edit` holds the date the log was saved under, so moving it to another date moves it rather than copies it.
-    active = { sid, date, started: existing ? null : Date.now(), edit: existing ? date : null, sets: {} };
+    active = { sid, date, started: existing ? null : Date.now(), edit: existing ? date : null, sets: {}, swap: {} };
     for (const l of s.lifts) {
-      const prev = existing?.entries?.[l.id] || [];
+      // Editing a log that used a swap: put the swap back in its slot.
+      let id = l.id;
+      if (existing && !existing.entries?.[l.id]) {
+        const a = (ALTS[l.id] || []).find((x) => existing.entries?.[x] && !Object.values(active.swap).includes(x));
+        if (a) { active.swap[l.id] = a; id = a; }
+      }
+      const prev = existing?.entries?.[id] || [];
       active.sets[l.id] = Array.from({ length: Math.max(l.sets, prev.length) }, (_, i) => (prev[i]
         ? { kg: fmt(prev[i].kg), reps: String(prev[i].reps), done: true } : { kg: '', reps: '', done: false }));
     }
@@ -612,21 +726,28 @@ button.day { cursor: pointer; }
         <button class="link danger" type="button" data-discard>${active.edit ? 'Cancel' : 'Discard'}</button></div>
       ${clash ? '<p class="banner c-legs small">Already logged on this date. Saving replaces it.</p>' : ''}
       ${warmupHtml(s, false)}
-      ${s.lifts.map((l, n) => {
-        const h = hints(l), rows = active.sets[l.id];
-        return `<section class="card ex c-${s.id}" id="ex-${l.id}" data-ex="${l.id}">
+      ${s.lifts.map((slot, n) => {
+        // `slot` is the planned lift (its id keys the sets); `l` is what's being done in it, the plan or a swap.
+        const l = slotLift(slot), h = hints(l), rows = active.sets[slot.id], g = goalFor(l);
+        const taken = new Set(Object.entries(active.swap || {}).filter(([k]) => k !== slot.id).map(([, v]) => v));
+        return `<section class="card ex c-${s.id}" id="ex-${slot.id}" data-ex="${slot.id}">
           <div class="ex-head"><h3><span class="n">${n + 1}</span>${esc(l.name)}${l.main ? '<span class="main-tag">Main</span>' : ''}</h3><span class="rx">${l.sets} × ${l.lo}–${l.hi}</span></div>
-          <p class="note${h.sg.up ? ' up' : ''}">${esc(h.sg.note)}</p>
-          <details class="cuebox" data-keep="cue-${l.id}"><summary>How to do it</summary><p>${esc(l.cue)}</p></details>
+          ${l.alt ? `<p class="small muted">Instead of ${esc(slot.name)} · logged on its own</p>` : ''}
+          <p class="note${h.sg.up ? ' up' : ''}">${esc(h.sg.note)}${g ? ` <span class="muted">Goal ${esc(g.text)}.</span>` : ''}</p>
+          <div class="ex-tools"><details class="cuebox" data-keep="cue-${slot.id}"><summary>How to do it</summary><p>${esc(l.cue)}</p></details>
+          ${ALTS[slot.id] ? `<details class="cuebox swapbox" data-keep="swap-${slot.id}"><summary>Swap</summary><div class="swaps">${[slot.id, ...ALTS[slot.id]].map((id) => {
+            const x = LIFTS[id];
+            return `<button type="button" class="swap-btn" data-swap="${slot.id}:${id}" aria-pressed="${id === l.id}"${taken.has(id) ? ' disabled' : ''}><b>${esc(x.name)}</b><span>${id === slot.id ? 'In the plan' : esc(x.tag)}${taken.has(id) ? ' · in use' : ''}</span></button>`;
+          }).join('')}</div></details>` : ''}</div>
           <div class="sets" role="group" aria-label="${esc(l.name)} sets">
             <div class="set head" aria-hidden="true"><span>Set</span><span>Last</span><span>${l.assist ? 'Assist' : 'kg'}</span><span>Reps</span><span>Done</span></div>
             ${rows.map((r, i) => {
               const prev = h.sg.last?.sets[i];
-              return `<div class="set${r.done ? ' done' : ''}" data-row="${l.id}:${i}"><span class="sn">${i + 1}</span>
+              return `<div class="set${r.done ? ' done' : ''}" data-row="${slot.id}:${i}"><span class="sn">${i + 1}</span>
                 <span class="prev">${prev ? `${fmt(prev.kg)} × ${prev.reps}` : '—'}</span>
-                <input data-lift="${l.id}" data-i="${i}" data-f="kg" inputmode="decimal" enterkeyhint="next" autocomplete="off" aria-label="Set ${i + 1} ${l.assist ? 'assistance ' : ''}kg" placeholder="${h.kg == null ? 'kg' : fmt(h.kg)}" value="${esc(r.kg)}">
-                <input data-lift="${l.id}" data-i="${i}" data-f="reps" inputmode="numeric" enterkeyhint="done" autocomplete="off" aria-label="Set ${i + 1} reps" placeholder="${h.reps(i) ?? `${l.lo}–${l.hi}`}" value="${esc(r.reps)}">
-                <button class="tick" type="button" data-tick="${l.id}:${i}" aria-pressed="${r.done}" aria-label="Set ${i + 1} done">${TICK}</button></div>`;
+                <input data-lift="${slot.id}" data-i="${i}" data-f="kg" inputmode="decimal" enterkeyhint="next" autocomplete="off" aria-label="Set ${i + 1} ${l.assist ? 'assistance ' : ''}kg" placeholder="${h.kg == null ? 'kg' : fmt(h.kg)}" value="${esc(r.kg)}">
+                <input data-lift="${slot.id}" data-i="${i}" data-f="reps" inputmode="numeric" enterkeyhint="done" autocomplete="off" aria-label="Set ${i + 1} reps" placeholder="${h.reps(i) ?? `${l.lo}–${l.hi}`}" value="${esc(r.reps)}">
+                <button class="tick" type="button" data-tick="${slot.id}:${i}" aria-pressed="${r.done}" aria-label="Set ${i + 1} done">${TICK}</button></div>`;
             }).join('')}
           </div></section>`;
       }).join('')}
@@ -644,15 +765,16 @@ button.day { cursor: pointer; }
     for (const [id, list] of Object.entries(active.sets)) $(`ex-${id}`)?.classList.toggle('complete', list.length > 0 && list.every((r) => r.done));
   }
   // What a set will save as: typed values first, then the grey placeholders.
-  function resolved(l, i) {
-    const r = active.sets[l.id][i], h = hints(l);
+  const slotOf = (id) => SESSION[active.sid].lifts.find((x) => x.id === id);
+  function resolved(slot, i) {
+    const r = active.sets[slot.id][i], h = hints(slotLift(slot));
     const kg = num(r.kg) ?? (h.kg != null ? h.kg : null);
     const typedReps = num(r.reps);
     const reps = typedReps != null ? Math.round(typedReps) : r.done ? h.reps(i) : null;
     return { kg, reps };
   }
   function tick(liftId, i) {
-    const l = LIFTS[liftId], r = active.sets[liftId][i];
+    const l = slotLift(slotOf(liftId)), r = active.sets[liftId][i];
     const row = document.querySelector(`[data-row="${liftId}:${i}"]`);
     if (r.done) { r.done = false; row.classList.remove('done'); row.querySelector('.tick').setAttribute('aria-pressed', 'false'); saveDraft(); updateCounts(); return; }
     const h = hints(l), kgIn = row.querySelector('[data-f="kg"]'), repsIn = row.querySelector('[data-f="reps"]');
@@ -680,7 +802,7 @@ button.day { cursor: pointer; }
     const order = lifts.flatMap((l) => active.sets[l.id].map((r, j) => ({ l, j, r })));
     const at = order.findIndex((x) => x.l.id === liftId && x.j === i);
     const n = [...order.slice(at + 1), ...order.slice(0, at)].find((x) => !x.r.done);
-    return n ? `${n.l.name}, set ${n.j + 1}` : '';
+    return n ? `${slotLift(n.l).name}, set ${n.j + 1}` : '';
   }
   function renderTrain(force) {
     // A workout redraws when new data arrives (its grey hints come from the log), but never while someone is typing in it.
@@ -714,7 +836,7 @@ button.day { cursor: pointer; }
     const entries = {};
     for (const l of s.lifts) {
       const sets = active.sets[l.id].map((_, i) => resolved(l, i)).filter((x) => x.kg != null && x.reps > 0).map((x) => ({ kg: x.kg, reps: x.reps }));
-      if (sets.length) entries[l.id] = sets;
+      if (sets.length) entries[slotLift(l).id] = sets;   // a swap logs under its own name
     }
     if (!Object.keys(entries).length) { msg.className = 'msg err'; msg.textContent = 'Nothing to save yet. Tick a set, or type the reps you did.'; return; }
     if (!store) { msg.className = 'msg err'; msg.textContent = 'This browser can’t save (a private window?). Sign in on the You tab, then tap Finish again. Your sets stay here.'; return; }
@@ -805,7 +927,8 @@ button.day { cursor: pointer; }
       <div class="tile card"><span class="num">${week}/${PLAN.length}</span><span class="lbl">this week</span></div>
       <div class="tile card"><span class="num">${streak}</span><span class="lbl">week streak</span></div>
       <div class="tile card"><span class="num">${all.length}</span><span class="lbl">sessions logged</span></div></div>
-      ${up || stall ? `<p class="small muted" style="margin-top:8px"><span class="up-tag">▲ ${plural(up, 'lift')} stronger</span>${stall ? ` · <span style="color:var(--red);font-weight:700">■ ${stall} stalled</span>` : ''} at their latest session.</p>` : ''}`;
+      ${up || stall ? `<p class="small muted" style="margin-top:8px"><span class="up-tag">▲ ${plural(up, 'lift')} stronger</span>${stall ? ` · <span style="color:var(--red);font-weight:700">■ ${stall} stalled</span>` : ''} at their latest session.</p>` : ''}
+      <p class="small muted" style="margin-top:4px"><b style="color:var(--fg)">Goals reached: ${goalLifts().filter((l) => goalShare(l) >= 1).length} of ${goalLifts().length}</b>, the level of a fit, athletic 78 kg man.</p>`;
   }
   let progFilter = 'all';
   function renderProgress() {
@@ -813,16 +936,23 @@ button.day { cursor: pointer; }
     const any = logs.some((l) => SESSION[l.session]);
     $('prog-foot').hidden = !any;
     $('prog-chips').innerHTML = any ? [{ id: 'all', name: 'All' }, ...PLAN].map((s) => `<button type="button" class="chip-btn${s.id === 'all' ? '' : ` c-${s.id}`}" data-prog="${s.id}" aria-pressed="${progFilter === s.id}">${esc(s.name)}</button>`).join('') : '';
+    const shown = new Set();   // a swap shared by two lifts gets one card
+    const card = (l, sid) => {
+      const h = history(l.id);
+      if (!h.length || shown.has(l.id)) return '';
+      shown.add(l.id);
+      const v = verdict(h, l), g = goalFor(l), share = goalShare(l);
+      const diff = bestKg(h.at(-1).sets, l.assist) - bestKg(h[0].sets, l.assist);
+      return `<div class="card lift-card"><div class="lift-top"><span class="name">${esc(l.name)}</span><span class="chip ${v.cls}">${v.text}</span></div>
+        ${l.alt ? `<p class="small muted">Swap for ${esc(LIFTS[l.parent].name)}</p>` : ''}
+        <p class="lift-meta">Latest: <b>${esc(setsText(h.at(-1).sets))}</b>${l.assist ? ' assistance' : ''}${h.length > 1 ? ` · ${diff >= 0 ? '+' : '−'}${fmt(Math.abs(diff))} kg${l.assist ? ' assistance' : ''} since ${esc(dateLabel(h[0].date))} · ${h.length} sessions` : ''}</p>
+        ${h.length > 1 ? chart(h, sid, l.assist) : ''}
+        ${g ? `<div class="goal-row"><span>Goal <b>${esc(g.text)}</b></span><span>${share == null ? 'not started' : share >= 1 ? '<b class="up-tag">Reached</b>' : `${Math.round(share * 100)}%`}</span></div>
+          <div class="goal-bar" role="img" aria-label="${share == null ? 'Goal not started' : `${Math.round(share * 100)}% of the goal`}"><span style="width:${Math.round((share || 0) * 100)}%"></span></div>` : ''}</div>`;
+    };
     const groups = PLAN.filter((s) => progFilter === 'all' || s.id === progFilter).map((s) => {
-      const cards = s.lifts.filter((l) => LIFTS[l.id].session === s.id).map((l) => {
-        const h = history(l.id);
-        if (!h.length) return '';
-        const v = verdict(h, l);
-        const diff = bestKg(h.at(-1).sets, l.assist) - bestKg(h[0].sets, l.assist);
-        return `<div class="card lift-card"><div class="lift-top"><span class="name">${esc(l.name)}</span><span class="chip ${v.cls}">${v.text}</span></div>
-          <p class="lift-meta">Latest: <b>${esc(setsText(h.at(-1).sets))}</b>${l.assist ? ' assistance' : ''}${h.length > 1 ? ` · ${diff >= 0 ? '+' : '−'}${fmt(Math.abs(diff))} kg${l.assist ? ' assistance' : ''} since ${esc(dateLabel(h[0].date))} · ${h.length} sessions` : ''}</p>
-          ${h.length > 1 ? chart(h, s.id, l.assist) : ''}</div>`;
-      }).join('');
+      const cards = s.lifts.filter((l) => LIFTS[l.id].session === s.id || (ALTS[l.id] || []).some((a) => history(a).length))
+        .map((l) => (LIFTS[l.id].session === s.id ? card(l, s.id) : '') + (ALTS[l.id] || []).map((a) => card(LIFTS[a], s.id)).join('')).join('');
       return cards ? `<div class="prog-group c-${s.id}"><h3>${esc(s.name)}</h3>${cards}</div>` : '';
     }).join('');
     $('progress').innerHTML = groups || '<p class="notice">Log your first session and each lift’s weights show up here.</p>';
@@ -923,7 +1053,7 @@ button.day { cursor: pointer; }
           + `latest ${dateLabel(h.at(-1).date)} ${setsText(h.at(-1).sets)}; ${v.text.replace(/^[▲■●] /, '')}${sg.up ? `; next ${fmt(sg.kg)} kg` : ''}`);
       }
     }
-    const never = Object.values(LIFTS).filter((l) => !history(l.id).length);
+    const never = Object.values(LIFTS).filter((l) => !l.alt && !history(l.id).length);
     if (never.length) lines.push('', `Never logged: ${never.map((l) => l.name).join(', ')}`);
     return lines.join('\n');
   }
@@ -971,6 +1101,18 @@ button.day { cursor: pointer; }
     } else if ('doneSummary' in d) { summary = null; renderTrain(true); }
     else if ('histAll' in d) { histAll = true; renderHistory(); }
     else if (d.prog) { progFilter = d.prog; renderProgress(); }
+    else if (d.swap && active) {
+      // Swap a slot to an alternative (or back to the plan). Its sets start again, since the weights differ.
+      const [slotId, to] = d.swap.split(':'), from = active.swap?.[slotId] || slotId;
+      b.closest('details')?.removeAttribute('open');
+      if (to === from || !LIFTS[to]) { renderTrain(true); return; }
+      const rows = active.sets[slotId];
+      if (rows.some((r) => r.done || r.reps) && !confirm(`Swap to ${LIFTS[to].name}? The ${LIFTS[from].name} sets you’ve entered are cleared.`)) { renderTrain(true); return; }
+      active.swap = { ...(active.swap || {}) };
+      if (to === slotId) delete active.swap[slotId]; else active.swap[slotId] = to;
+      active.sets[slotId] = Array.from({ length: slotOf(slotId).sets }, () => ({ kg: '', reps: '', done: false }));
+      saveDraft(); renderTrain(true); updateCounts();
+    }
     else if (d.edit) {
       const l = logs.find((x) => x.id === d.edit);
       if (!l) return;
