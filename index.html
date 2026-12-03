@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gym Plan</title>
-<meta name="description" content="A four-day machine programme with a weights log that shows whether each lift is getting stronger.">
+<meta name="description" content="Daily home calisthenics with no equipment: strength ladders, a timed circuit and easy days, with a log that shows each move getting stronger.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Gym Plan">
@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
 <style>
-/* One phone-width column with a tab bar at the bottom. Each session wears the colour of a bumper plate (red 25, blue 20, yellow 15, green 10). */
+/* One phone-width column with a tab bar at the bottom. Each session wears the colour of a bumper plate: strength red, circuit blue, easy green (the old gym sessions keep theirs in History). */
 :root {
   --bg: #f3f4f6;
   --surface: #ffffff;
@@ -64,6 +64,7 @@ p { margin: 0; }
 .muted { color: var(--muted); }
 .small { font-size: 14px; }
 .eyebrow { font-family: var(--display); font-size: 14px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.c-strength { --c: var(--red); } .c-circuit { --c: var(--blue); } .c-easy { --c: var(--green); }
 .c-legs { --c: var(--red); } .c-push { --c: var(--blue); } .c-pull { --c: var(--yellow); } .c-full { --c: var(--green); }
 a:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible, label:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
 .view { display: grid; gap: 20px; padding-top: 6px; }
@@ -137,17 +138,13 @@ button.day { cursor: pointer; }
 .ex-item .cue { color: var(--muted); }
 .ex-item .last b { font-variant-numeric: tabular-nums; }
 .up-tag { color: var(--green); font-weight: 700; }
-.main-tag { font-family: var(--display); font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--c); border: 1.5px solid var(--c); border-radius: 4px; padding: 0 5px; margin-left: 6px; vertical-align: 2px; white-space: nowrap; }
-.ex-item .goal, .ex-item .alts { grid-column: 2 / -1; font-size: 14px; }
-.ex-item .alts { color: var(--muted); }
-.ex-item .alts i { font-style: normal; font-size: 12px; text-transform: lowercase; border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; white-space: nowrap; }
-.ex-tools { display: flex; flex-wrap: wrap; gap: 0 18px; align-items: start; }
-.ex-tools .cuebox[open] { flex-basis: 100%; }
-.swaps { display: grid; gap: 6px; padding-top: 6px; }
-.swap-btn { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; text-align: left; font: inherit; font-size: 15px; color: var(--fg); background: var(--field); border: 1.5px solid transparent; border-radius: 8px; padding: 10px 12px; cursor: pointer; min-height: 44px; }
-.swap-btn span { font-size: 12px; color: var(--muted); white-space: nowrap; }
-.swap-btn[aria-pressed="true"] { border-color: var(--c); background: var(--surface); }
-.swap-btn:disabled { opacity: .5; cursor: default; }
+.ex-tools { display: flex; flex-wrap: wrap; gap: 0 18px; align-items: start; justify-content: space-between; }
+.ex-tools .link { padding: 2px 0; min-height: 0; color: var(--c); font-weight: 700; }
+.ex-item.now .name { color: var(--c); }
+.plain { list-style: none; margin: 0; padding: 0; display: grid; }
+.plain li { padding: 7px 0; border-top: 1px solid var(--line); font-size: 15px; }
+.plain li:first-child { border-top: 0; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .goal-row { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .goal-row b { color: var(--fg); }
 .goal-bar { height: 6px; border-radius: 3px; background: var(--field); overflow: hidden; margin-top: -4px; }
@@ -190,7 +187,7 @@ button.day { cursor: pointer; }
 .cuebox summary { font-size: 14px; color: var(--muted); cursor: pointer; width: max-content; padding: 2px 0; }
 .cuebox p { font-size: 14px; color: var(--muted); padding-top: 4px; }
 .sets { display: grid; gap: 6px; }
-.set { display: grid; grid-template-columns: 26px minmax(0, 1fr) 76px 64px 48px; gap: 6px; align-items: center; border-radius: 10px; padding: 3px 4px; margin: 0 -4px; transition: background .15s; }
+.set { display: grid; grid-template-columns: 26px minmax(0, 1fr) 84px 48px; gap: 6px; align-items: center; border-radius: 10px; padding: 3px 4px; margin: 0 -4px; transition: background .15s; }
 .set.head { font-family: var(--display); font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); padding-block: 0; }
 .set.head span:nth-child(n+3) { text-align: center; }
 .set .sn { font: 700 18px/1 var(--display); text-align: center; color: var(--muted); }
@@ -207,6 +204,34 @@ button.day { cursor: pointer; }
 .set.done input { background: transparent; }
 .set.done .sn { color: var(--green); }
 .wo-foot { display: grid; gap: 10px; }
+/* strength: each group card holds its moves, each with a rung picker */
+.move { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+.move-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.move-head .eyebrow { color: var(--c); }
+.rung-pick select { font: 600 19px/1.2 var(--display); width: 100%; min-height: 46px; padding: 10px 38px 10px 12px; border-radius: 10px; border: 1.5px solid var(--line); color: var(--fg); -webkit-appearance: none; appearance: none;
+  background: var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23888' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center; }
+.rung-pick select:focus { border-color: var(--c); outline: none; }
+.rung-pick select:disabled { opacity: .6; }
+/* the circuit timer */
+.timer { text-align: center; display: grid; gap: 6px; justify-items: center; padding: 18px 16px 14px; border-top: 5px solid var(--c); }
+.timer .big-tick { width: 56px; height: 56px; border-radius: 50%; background: var(--c); color: var(--on-c); display: grid; place-items: center; }
+.timer .big-tick svg { width: 30px; height: 30px; }
+.ct-phase { font: 700 17px/1 var(--display); letter-spacing: .16em; text-transform: uppercase; color: var(--c); }
+.ct-time { font: 700 104px/0.9 var(--display); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.timer h2 { font-size: 30px; }
+.timer.is-rest .ct-phase, .timer.is-rest .ct-time { color: var(--muted); }
+.timer .bar { width: 100%; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; margin: 6px 0 4px; }
+.timer .bar span { display: block; height: 100%; width: 0; background: var(--c); border-radius: 3px; }
+.walk-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-weight: 700; }
+.walk-row input { font: 600 21px/1 var(--display); width: 84px; height: 44px; border-radius: 8px; border: 1.5px solid transparent; background: var(--field); color: var(--fg); text-align: center; }
+.walk-row input:focus { border-color: var(--c); outline: none; background: var(--surface); }
+/* checklists: mobility and the daily 5 minutes */
+.check { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; font: inherit; font-size: 15px; color: var(--fg); background: none; border: 0; border-top: 1px solid var(--line); padding: 10px 0; cursor: pointer; min-height: 50px; }
+.check:first-of-type { border-top: 0; }
+.check .box { width: 28px; height: 28px; border-radius: 8px; border: 2px solid var(--line); display: grid; place-items: center; flex: none; color: transparent; transition: background .15s; }
+.check .box svg { width: 17px; height: 17px; }
+.check[aria-pressed="true"] .box { background: var(--green); border-color: var(--green); color: var(--on-c); }
+.check[aria-pressed="true"] > span:last-child { color: var(--muted); }
 
 /* summary */
 .summary { text-align: center; display: grid; gap: 14px; justify-items: center; padding: 22px 16px; border-top: 5px solid var(--c); }
@@ -231,6 +256,7 @@ button.day { cursor: pointer; }
 .restbar .track { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: color-mix(in srgb, var(--bg) 20%, transparent); }
 .restbar .track span { display: block; height: 100%; background: var(--green); width: 100%; transform-origin: left; }
 .restbar.go { background: var(--green); color: var(--on-c); }
+.restbar.hold:not(.go) { background: var(--blue); color: var(--on-c); }
 
 /* tab bar */
 .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; background: color-mix(in srgb, var(--surface) 92%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); }
@@ -251,6 +277,10 @@ button.day { cursor: pointer; }
 .chip { font-family: var(--display); font-size: 15px; font-weight: 600; padding: 1px 9px; border-radius: 999px; border: 1.5px solid var(--line); white-space: nowrap; }
 .chip.up { border-color: var(--green); color: var(--green); }
 .chip.stall { border-color: var(--red); color: var(--red); }
+.ladder { display: flex; gap: 4px; }
+.ladder span { flex: 1; height: 8px; border-radius: 4px; background: var(--field); }
+.ladder .past { background: color-mix(in srgb, var(--c) 40%, var(--field)); }
+.ladder .now { background: var(--c); }
 .lift-meta { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .lift-meta b { color: var(--fg); }
 .chart { position: relative; }
@@ -268,6 +298,9 @@ button.day { cursor: pointer; }
 .hist li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: baseline; }
 .hist li span:last-child { font-variant-numeric: tabular-nums; color: var(--muted); text-align: right; white-space: nowrap; }
 .hist .waiting { color: var(--yellow); font-weight: 700; }
+.hist-ladder li { grid-template-columns: 80px minmax(0, 1fr); }
+.hist-ladder li span:first-child { color: var(--muted); }
+.hist-ladder li span:last-child { text-align: left; white-space: normal; color: var(--fg); }
 
 /* you */
 .account form { display: grid; gap: 8px; }
@@ -282,7 +315,7 @@ button.day { cursor: pointer; }
 .slide h3 { font-size: 24px; }
 .slide .muted { font-size: 16px; max-width: 32ch; }
 .slide .days { display: flex; gap: 6px; margin: 4px 0; }
-.slide .days span { flex: 1; display: grid; gap: 2px; text-align: center; font: 600 13px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); border-top: 4px solid var(--c); background: var(--field); border-radius: 6px; padding: 8px 2px; }
+.slide .days span { flex: 1; letter-spacing: .03em; font-size: 12px; display: grid; gap: 2px; text-align: center; font: 600 13px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); border-top: 4px solid var(--c); background: var(--field); border-radius: 6px; padding: 8px 2px; }
 .slide .days b { font-size: 18px; letter-spacing: 0; text-transform: none; color: var(--fg); }
 .dots { display: flex; justify-content: center; gap: 2px; }
 .dots button { width: 28px; height: 28px; border: 0; background: none; padding: 0; cursor: pointer; display: grid; place-items: center; }
@@ -315,9 +348,8 @@ button.day { cursor: pointer; }
     <!-- PROGRESS -->
     <section class="view" id="view-progress" aria-label="Progress" hidden>
       <div id="overview"></div>
-      <div class="chips" id="prog-chips" role="group" aria-label="Show lifts from"></div>
       <div id="progress" style="display:grid;gap:20px"></div>
-      <p class="small muted" id="prog-foot">Each chart is a lift’s heaviest set per session (least assistance on the assisted chin-up, so up is stronger on every chart). <b>Week streak</b>: weeks in a row with all four sessions done. <b>Goals</b>: the Intermediate level for a 78 kg man on Strength Level (stronger than half the lifts its users log), shown as a set in each lift’s rep range; the bar compares your best set ever, as an estimated one-rep max. Machines differ, so machine goals are rough. Two bodyweight checks at the same level: 13 chin-ups and 39 push-ups in a row. <b>Stronger</b>: its latest best set beats every session before it (more weight, or more reps at the weight). <b>Stalled</b>: three sessions in a row without doing that.</p>
+      <p class="small muted" id="prog-foot">Each ladder chart plots where each session sat: the rung, plus how far through that rung’s range your best set got. <b>Week streak</b>: weeks in a row with all three strength sessions done. <b>Stronger</b>: its latest session beats every one before it (a higher rung, or more reps on the rung). <b>Stalled</b>: three sessions in a row without doing that. <b>Milestones</b>: 39 push-ups in a row is the Intermediate level for a 78 kg man on Strength Level; the rest are this plan’s own targets. Moving past a milestone’s rung counts as reaching it, except for the push-ups.</p>
     </section>
 
     <!-- HISTORY -->
@@ -344,41 +376,44 @@ button.day { cursor: pointer; }
       </div>
 
       <div class="card stack">
-        <div class="row" style="justify-content:space-between"><p class="sec-title">How the plan works</p><span class="small muted" id="slide-count" aria-hidden="true">1 / 7</span></div>
+        <div class="row" style="justify-content:space-between"><p class="sec-title">How the plan works</p><span class="small muted" id="slide-count" aria-hidden="true">1 / 8</span></div>
         <!-- One idea per slide: swipe, or tap the dots. -->
         <div class="slides" id="slides" tabindex="0" role="region" aria-roledescription="carousel" aria-label="How the plan works">
-          <section class="slide" aria-roledescription="slide" aria-label="1 of 7">
-            <p class="big">4 days</p><h3>A week</h3>
-            <p class="days"><span class="c-full">Wed<b>Full</b></span><span class="c-pull">Fri<b>Pull</b></span><span class="c-legs">Sat<b>Legs</b></span><span class="c-push">Sun<b>Push</b></span></p>
-            <p class="muted">45 min weights, then 30 min stairs.</p>
+          <section class="slide" aria-roledescription="slide" aria-label="1 of 8">
+            <p class="big">Every day</p><h3>At home, no equipment</h3>
+            <p class="days"><span class="c-strength">Mon Wed Fri<b>Strength</b></span><span class="c-circuit">Tue Sat<b>Circuit</b></span><span class="c-easy">Thu Sun<b>Easy</b></span></p>
+            <p class="muted">A floor, a wall, a heavy table, a sofa, a door and a towel.</p>
           </section>
-          <section class="slide c-full" aria-roledescription="slide" aria-label="2 of 7">
-            <p class="big">5 min</p><h3>Warm up first</h3><p class="muted">The warm-up on each session’s card works the muscles that day trains.</p>
+          <section class="slide c-strength" aria-roledescription="slide" aria-label="2 of 8">
+            <p class="big">▲ Ladders</p><h3>Earn the next rung</h3><p class="muted">Every set at the top of its range? Move up one rung. The app tells you when.</p>
           </section>
-          <section class="slide c-push" aria-roledescription="slide" aria-label="3 of 7">
-            <p class="big">90 s · 60 s</p><h3>Rest</h3><p class="muted">90 s after the main lift, 60 s after the rest. Tick a set and the timer starts.</p>
+          <section class="slide c-strength" aria-roledescription="slide" aria-label="3 of 8">
+            <p class="big">A · B · C</p><h3>Back and forth</h3><p class="muted">One set of each move in a group, 15 s to switch, 75 s after each round.</p>
           </section>
-          <section class="slide c-legs" aria-roledescription="slide" aria-label="4 of 7">
-            <p class="big">▲ Top of range</p><h3>Earn the next weight</h3><p class="muted">Every set at the top of its reps? Add the smallest step. The app tells you when.</p>
+          <section class="slide c-circuit" aria-roledescription="slide" aria-label="4 of 8">
+            <p class="big">40 on · 20 off</p><h3>The circuit</h3><p class="muted">Five moves, four rounds. The timer calls each one. No jumping for now.</p>
           </section>
-          <section class="slide c-pull" aria-roledescription="slide" aria-label="5 of 7">
-            <p class="big">⇄ Swap</p><h3>Machine taken?</h3><p class="muted">Tap Swap for an easier, machine or dumbbell option. It gets its own chart.</p>
+          <section class="slide c-easy" aria-roledescription="slide" aria-label="5 of 8">
+            <p class="big">45 min</p><h3>Easy days</h3><p class="muted">A brisk walk and 10 minutes of mobility. Recovery is part of the plan.</p>
           </section>
-          <section class="slide c-full" aria-roledescription="slide" aria-label="6 of 7">
-            <p class="big">Goal</p><h3>Fit, athletic, 78 kg</h3><p class="muted">Each main lift has a target. Progress shows how close you are.</p>
+          <section class="slide c-easy" aria-roledescription="slide" aria-label="6 of 8">
+            <p class="big">5 min</p><h3>Every day</h3><p class="muted">Hollow holds, wall holds, a deep squat sit. And 8,000–10,000 steps.</p>
           </section>
-          <section class="slide c-push" aria-roledescription="slide" aria-label="7 of 7">
-            <p class="big">Missed one?</p><h3>Do it next gym day</h3><p class="muted">Wednesday’s legs stay light, so Saturday is the hard leg day.</p>
+          <section class="slide c-strength" aria-roledescription="slide" aria-label="7 of 8">
+            <p class="big">Kitchen</p><h3>Where the weight comes off</h3><p class="muted">Training keeps the muscle; a steady calorie deficit and plenty of protein take the fat. Protein Log tracks both.</p>
+          </section>
+          <section class="slide c-circuit" aria-roledescription="slide" aria-label="8 of 8">
+            <p class="big">Missed one?</p><h3>Strength comes first</h3><p class="muted">Missed a strength day? Do it the next day instead of the circuit.</p>
           </section>
         </div>
         <div class="dots" id="dots" role="group" aria-label="Choose a slide"></div>
-        <p class="small muted">Plan started 17 October 2026.</p>
+        <p class="small muted">Home plan started 3 December 2026, after the gym plan (from 17 October).</p>
       </div>
     </section>
   </main>
 </div>
 
-<div class="restbar" id="rest" hidden role="timer" aria-live="off"><span class="rest-time" id="rest-time">1:30</span><span class="rest-what"><b>Up next</b><span id="rest-what"></span></span><button class="btn" id="rest-less" type="button" aria-label="15 seconds less">−15</button><button class="btn" id="rest-more" type="button" aria-label="30 seconds more">+30</button><button class="btn" id="rest-skip" type="button">Skip</button><span class="track"><span id="rest-track"></span></span></div>
+<div class="restbar" id="rest" hidden role="timer" aria-live="off"><span class="rest-time" id="rest-time">1:30</span><span class="rest-what"><b id="rest-label">Up next</b><span id="rest-what"></span></span><button class="btn" id="rest-less" type="button" aria-label="15 seconds less">−15</button><button class="btn" id="rest-more" type="button" aria-label="30 seconds more">+30</button><button class="btn" id="rest-skip" type="button">Skip</button><span class="track"><span id="rest-track"></span></span></div>
 
 <footer class="tabbar">
   <nav aria-label="Sections">
@@ -392,168 +427,129 @@ button.day { cursor: pointer; }
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.2/dist/umd/supabase.js"></script>
 <script>
 (() => {
-  // Each session opens with a short warm-up for the muscles it trains.
-  const WARMUP = { head: 'Warm-up · 8 kg dumbbells', rounds: 'One easy round, straight through, about 5 minutes.' };
-  // The programme. Lifts shared between days use the same id, so their history is one line.
-  const PLAN = [
-    { id: 'legs', name: 'Legs', day: 'Saturday', wd: 6, finisher: 'Stairs: 20–30 min at a lower level than usual. Your legs are already done.', warmup: [
-      { name: 'Bodyweight squat, slow', reps: '10' },
-      { name: 'Goblet squat: one dumbbell held at your chest', reps: '10' },
-      { name: 'Walking lunges', reps: '8 each leg' },
-      { name: 'Dumbbell Romanian deadlift', reps: '10' },
-      { name: 'Calf raise, a dumbbell in each hand', reps: '15' },
-    ], lifts: [
-      { id: 'hack-squat', name: 'Hack squat', sets: 3, lo: 8, hi: 10, step: 5, main: true, start: 20, cue: 'Feet shoulder-width, mid-platform. Go as deep as you can with your heels down, then drive up.' },
-      { id: 'leg-press', name: 'Leg press', sets: 3, lo: 10, hi: 12, step: 5, start: 80, cue: 'After the hack squat, so it will feel heavier than usual. Lower until your hips start to tuck, then drive through the whole foot.' },
-      { id: 'smith-rdl', name: 'Smith machine Romanian deadlift', sets: 3, lo: 8, hi: 10, step: 5, start: 30, cue: 'Keep it light. Soft knees, hips back, bar close to your legs, flat back.' },
-      { id: 'leg-ext', name: 'Leg extension', sets: 3, lo: 10, hi: 15, step: 5, start: 35, cue: 'Pause at the top, slow on the way down.' },
-      { id: 'leg-curl', name: 'Seated leg curl', sets: 3, lo: 10, hi: 15, step: 5, start: 30, cue: 'Hips pinned down, full squeeze at the bottom.' },
-      { id: 'calf', name: 'Standing calf raise', sets: 3, lo: 12, hi: 15, step: 5, start: 40, cue: 'Full stretch at the bottom, one-second pause.' },
+  // ---- the plan ----
+  // Home calisthenics, every day, no equipment: strength on Mon, Wed and Fri, a circuit on Tue and Sat, an easy day
+  // on Thu and Sun. Each strength move is a ladder of rungs from easier to harder: stay on a rung until every set
+  // reaches the top of its range, then move up one rung. Reps are per side where a rung says "each side".
+  const SLOTS = [
+    { id: 'push', name: 'Push', group: 'A', lo: 8, hi: 15, start: 'incline-table', rungs: [
+      { id: 'wall-push-up', name: 'Wall push-up', cue: 'Hands on the wall at shoulder height, walk your feet back, body straight. Chest to the wall, then push away.' },
+      { id: 'incline-table', name: 'Incline push-up, hands on a table', cue: 'Hands on the edge of a heavy table, body straight from head to heels. Lower your chest to the edge.' },
+      { id: 'incline-low', name: 'Incline push-up, hands on the sofa', cue: 'Hands on the sofa seat, or a chair braced against the wall. Lower than the table, so more of your weight.' },
+      { id: 'push-up', name: 'Push-up', cue: 'Hands under your shoulders, body straight, chest to a fist’s height off the floor, elbows about 45° from your body.' },
+      { id: 'feet-up-push-up', name: 'Feet-up push-up', cue: 'Feet on the sofa, hands on the floor. Body straight, chest towards the floor.' },
+      { id: 'diamond', name: 'Diamond push-up', cue: 'Hands together under your chest, thumbs and first fingers touching. Elbows close to your sides.' },
+      { id: 'archer', name: 'Archer push-up', lo: 5, hi: 10, each: true, cue: 'Hands wide. Lower towards one hand while the other arm stays straight. Alternate sides.' },
+      { id: 'pseudo-planche', name: 'Pseudo-planche push-up', lo: 5, hi: 10, cue: 'Hands beside your waist, fingers turned out. Lean your shoulders forwards past your hands and keep them there.' },
     ] },
-    { id: 'push', name: 'Push', day: 'Sunday', wd: 0, finisher: 'Stairs: 30 min, steady.', warmup: [
-      { name: 'Arm circles, forwards then back', reps: '10 each' },
-      { name: 'Push-ups (on your knees is fine)', reps: '10' },
-      { name: 'Overhead dumbbell press', reps: '10' },
-      { name: 'Lateral raise', reps: '12' },
-      { name: 'Bent-over rear-delt fly', reps: '12' },
-    ], lifts: [
-      { id: 'viking', name: 'Viking press', sets: 3, lo: 8, hi: 10, step: 2.5, main: true, start: 40, cue: 'Brace your stomach and squeeze your glutes so your back doesn’t arch.' },
-      { id: 'shoulder-press', name: 'Iso-lateral shoulder press', sets: 3, lo: 8, hi: 10, step: 2.5, start: 40, cue: 'Back flat on the pad, handles start at chin height.' },
-      { id: 'rear-delt', name: 'Reverse pec deck', sets: 3, lo: 10, hi: 12, step: 5, start: 73, cue: 'Rear delts, between the presses so your front shoulders rest. Arms long, pause at the back.' },
-      { id: 'iso-chest', name: 'Iso-lateral bench press', sets: 3, lo: 8, hi: 10, step: 2.5, start: 40, cue: 'Handles at mid-chest, elbows about 45° from your body.' },
-      { id: 'iso-incline', name: 'Iso-lateral incline press', sets: 3, lo: 8, hi: 10, step: 2.5, start: 30, cue: 'Seat set so the handles start level with your upper chest.' },
-      { id: 'pec-fly', name: 'Pec deck fly', sets: 2, lo: 10, hi: 15, step: 5, start: 45, cue: 'The reverse pec deck facing forwards. Slight bend in the elbows, big stretch at the back, squeeze the handles together in front.' },
-      { id: 'db-lat-raise', name: 'Dumbbell lateral raise', sets: 3, lo: 12, hi: 15, step: 2, start: 6, cue: 'Log the weight of one dumbbell. Light is right: lead with the elbows, stop at shoulder height, no swinging.' },
-      { id: 'pushdown', name: 'Triceps pushdown (cable)', sets: 2, lo: 10, hi: 15, step: 2.5, start: 20, cue: 'Elbows pinned to your sides, straighten fully at the bottom.' },
+    { id: 'pull', name: 'Pull', group: 'A', lo: 8, hi: 15, start: 'table-row-bent', rungs: [
+      { id: 'door-row', name: 'Towel row on a door', cue: 'Knot a towel and shut it in a door that opens away from you, so pulling pushes the door into its frame. Feet near the door, lean back, pull your chest to your hands. Feet closer is harder.' },
+      { id: 'table-row-bent', name: 'Table row, knees bent', cue: 'Lie under a heavy, solid table, hands on its edge shoulder-width apart, knees bent, feet flat. Pull your chest to the edge. Test the table with a few hard pulls first; if it rocks, use the door row.' },
+      { id: 'table-row', name: 'Table row, legs straight', cue: 'Under the table with your legs straight, body in one line from head to heels. Squeeze your shoulder blades at the top.' },
+      { id: 'table-row-feet-up', name: 'Table row, feet on a chair', cue: 'Heels on a chair so your body is level. One-second pause at the top.' },
+      { id: 'archer-row', name: 'Archer table row', lo: 5, hi: 10, each: true, cue: 'Pull mostly with one arm; the other stays straight and only helps. All reps on one side, then the other.' },
     ] },
-    { id: 'pull', name: 'Pull', day: 'Friday', wd: 5, finisher: 'Stairs: 30 min, steady.', warmup: [
-      { name: 'Arm circles, forwards then back', reps: '10 each' },
-      { name: 'Bent-over row', reps: '12' },
-      { name: 'Bent-over rear-delt fly', reps: '12' },
-      { name: 'Dumbbell pullover, lying on a bench', reps: '10' },
-      { name: 'Bicep curl', reps: '12' },
-    ], lifts: [
-      { id: 'assisted-chin', name: 'Assisted chin-up machine', sets: 3, lo: 6, hi: 10, step: 5, main: true, assist: true, start: 40, cue: 'Log the assistance: less is stronger. Palms facing you, hands shoulder-width. Chest up to the bar, all the way down each rep.' },
-      { id: 'iso-row', name: 'Iso-lateral row', sets: 3, lo: 8, hi: 12, step: 2.5, main: true, start: 40, cue: 'Chest on the pad, elbows back past your ribs, one-second squeeze.' },
-      { id: 'wide-pulldown', name: 'Wide-grip lat pulldown', sets: 3, lo: 8, hi: 12, step: 2.5, start: 52, cue: 'Hands on the bend of the bar, palms away. Lean back a little, pull the bar to your upper chest, elbows down to your sides. Slow on the way up.' },
-      { id: 'pullover', name: 'Pullover machine', sets: 2, lo: 10, hi: 12, step: 5, start: 30, cue: 'Push with your elbows, not your hands. Let your arms go back for a full stretch, then bring your elbows down to your stomach.' },
-      { id: 'rear-delt', cue: 'Same lift as Sunday, so its log carries over. The fly machine facing the other way.' },
-      { id: 'db-curl', name: 'Dumbbell curl', sets: 3, lo: 8, hi: 12, step: 2, start: 8, cue: 'Log the weight of one dumbbell. Seated, palms turning up as you curl, elbows still.' },
-      { id: 'hammer-curl', name: 'Dumbbell hammer curl', sets: 2, lo: 10, hi: 12, step: 2, start: 10, cue: 'Log the weight of one dumbbell. Thumbs up, elbows still.' },
-      { id: 'back-ext', name: 'Back extension', sets: 2, lo: 12, hi: 15, step: 5, start: 0, cue: 'Log 0 kg for bodyweight, or the plate you hug to your chest. Hinge at the hips, stop when your body is straight.' },
+    { id: 'squat', name: 'Squat', group: 'B', lo: 8, hi: 15, start: 'squat', rungs: [
+      { id: 'chair-squat', name: 'Squat to a chair', lo: 10, hi: 20, cue: 'Sit back until you touch the chair, then stand without rocking forwards.' },
+      { id: 'squat', name: 'Bodyweight squat', lo: 15, hi: 25, cue: 'Feet shoulder-width, sit down between your heels, chest up, heels down. Three seconds on the way down.' },
+      { id: 'split-squat', name: 'Split squat', each: true, cue: 'Long stance. Drop your back knee towards the floor, front heel down. All reps on one leg, then the other.' },
+      { id: 'bulgarian', name: 'Rear-foot-elevated split squat', each: true, cue: 'Back foot on the sofa. Drop straight down, front heel down, then drive up.' },
+      { id: 'shrimp', name: 'Shrimp squat to a cushion', lo: 5, hi: 10, each: true, cue: 'On one leg, hold the other foot behind you and lower until that knee touches a cushion. Hold a door frame at first.' },
+      { id: 'pistol-chair', name: 'Pistol squat to a chair', lo: 5, hi: 10, each: true, cue: 'One leg out in front. Sit down to a chair on the other leg and stand back up. Use a lower seat over time.' },
     ] },
-    { id: 'full', name: 'Full body', day: 'Wednesday', wd: 3, finisher: 'Stairs: 30 min, easy. Skip it if your legs feel heavy.', warmup: [
-      { name: 'Arm circles, forwards then back', reps: '10 each' },
-      { name: 'Goblet squat', reps: '10' },
-      { name: 'Push-ups (on your knees is fine)', reps: '10' },
-      { name: 'Bent-over row', reps: '12' },
-      { name: 'Overhead dumbbell press', reps: '10' },
-    ], lifts: [
-      { id: 'leg-press-light', name: 'Leg press (light)', sets: 2, lo: 10, hi: 12, step: 5, start: 60, cue: 'Lighter than Saturday. Stop two reps short.' },
-      { id: 'iso-chest', cue: 'Same lift as Sunday, so its log carries over.' },
-      { id: 'iso-row', cue: 'Same lift as Friday.' },
-      { id: 'db-lat-raise', cue: 'Same lift as Sunday.' },
-      { id: 'leg-curl', cue: 'Same lift as Saturday.' },
-      { id: 'reverse-crunch', name: 'Reverse crunch', sets: 3, lo: 12, hi: 15, step: 2.5, start: 0, cue: 'Log 0 kg for bodyweight, or the dumbbell held between your feet. Lie on your back, knees bent, and curl your hips off the floor; lower slowly.' },
+    { id: 'hinge', name: 'Hinge', group: 'B', lo: 8, hi: 15, start: 'single-bridge', rungs: [
+      { id: 'bridge', name: 'Glute bridge', lo: 12, hi: 20, cue: 'On your back, knees bent, feet flat. Drive your hips up, squeeze for a second, lower slowly.' },
+      { id: 'single-bridge', name: 'Single-leg glute bridge', each: true, cue: 'One foot on the floor, the other knee pulled in. Hips up without tilting.' },
+      { id: 'hip-thrust', name: 'Single-leg hip thrust', each: true, cue: 'Upper back on the edge of the sofa, one foot on the floor. Hips up until your body is flat, squeeze.' },
+      { id: 'slider-curl', name: 'Sliding leg curl', cue: 'Socks on a hard floor, or a towel under your heels. Bridge up, slide your heels out, pull them back in without dropping your hips.' },
+      { id: 'single-slider', name: 'Single-leg sliding curl', lo: 6, hi: 12, each: true, cue: 'The sliding curl on one leg. Hips stay up the whole set.' },
+      { id: 'nordic', name: 'Nordic curl negative', lo: 3, hi: 6, cue: 'Kneel on a cushion, feet hooked under the sofa. Lower your body forwards as slowly as you can, catch yourself with your hands, push back up.' },
+    ] },
+    { id: 'shoulders', name: 'Shoulders', group: 'C', lo: 6, hi: 12, start: 'pike', rungs: [
+      { id: 'pike', name: 'Pike push-up', cue: 'Hands and feet on the floor, hips high. Lower the top of your head towards the floor just in front of your hands, then press back up.' },
+      { id: 'pike-feet-up', name: 'Pike push-up, feet on a chair', cue: 'Feet on a chair, hips over your shoulders. The same press with more of your weight.' },
+      { id: 'wall-hold', name: 'Wall handstand hold', unit: 's', lo: 15, hi: 45, cue: 'Facing the wall: feet against it, walk your hands in until your chest is close. Arms straight, push the floor away. Come down by walking out.' },
+      { id: 'hspu-negative', name: 'Wall handstand push-up negative', lo: 3, hi: 6, cue: 'In a wall handstand, lower your head to a cushion as slowly as you can. Come down, then go up again for the next rep.' },
+    ] },
+    { id: 'core', name: 'Core', group: 'C', lo: 8, hi: 12, start: 'tuck-hollow', rungs: [
+      { id: 'dead-bug', name: 'Dead bug', each: true, cue: 'On your back, arms up, knees bent over your hips. Lower one arm and the other leg towards the floor with your lower back pressed down, then swap.' },
+      { id: 'tuck-hollow', name: 'Tuck hollow hold', unit: 's', lo: 20, hi: 45, cue: 'Lower back pressed into the floor, shoulders lifted, knees pulled in. Hold.' },
+      { id: 'hollow', name: 'Hollow hold', unit: 's', lo: 20, hi: 60, cue: 'Legs straight and low, arms by your ears, lower back pressed into the floor. Bend your knees if your back lifts.' },
+      { id: 'hollow-rock', name: 'Hollow rock', lo: 10, hi: 20, cue: 'Hold the hollow shape and rock from your shoulders to your hips without losing it.' },
+    ] },
+    { id: 'side', name: 'Side plank', group: 'C', unit: 's', lo: 20, hi: 45, start: 'side-plank', rungs: [
+      { id: 'side-plank-knees', name: 'Side plank on your knees', each: true, cue: 'Elbow under your shoulder, knees bent, hips up in a straight line. Then the other side.' },
+      { id: 'side-plank', name: 'Side plank', each: true, cue: 'Elbow under your shoulder, feet stacked, hips up. Hold, then the other side.' },
+      { id: 'side-plank-raise', name: 'Side plank, top leg raised', lo: 15, hi: 30, each: true, cue: 'In a side plank, lift your top leg and hold. Then the other side.' },
     ] },
   ];
-  // Every lift once, by id, with the session it first appears in (for its colour).
-  const LIFTS = {};
-  for (const s of PLAN) for (const l of s.lifts) if (!LIFTS[l.id]) LIFTS[l.id] = { ...l, session: s.id };
-  for (const s of PLAN) s.lifts = s.lifts.map((l) => ({ ...LIFTS[l.id], cue: l.cue }));
+  const RUNG = {};
+  for (const s of SLOTS) {
+    s.sets = 3;
+    s.rungs.forEach((r, idx) => { Object.assign(r, { lo: r.lo ?? s.lo, hi: r.hi ?? s.hi, unit: r.unit ?? s.unit ?? '', idx, slot: s.id }); RUNG[r.id] = r; });
+  }
+  const SLOT = Object.fromEntries(SLOTS.map((s) => [s.id, s]));
+  // Strength runs in groups, back and forth: one set of each move, a short switch, then a rest after each round.
+  const GROUPS = [{ id: 'A', name: 'Push and pull' }, { id: 'B', name: 'Legs' }, { id: 'C', name: 'Shoulders and core' }]
+    .map((g) => ({ ...g, slots: SLOTS.filter((s) => s.group === g.id) }));
+  const SWITCH = 15, ROUND_REST = 75;
+
+  // Milestones for a fit, athletic 78 kg man. Only the push-ups are a published figure (Strength Level's
+  // Intermediate for a 78 kg man); the rest are this plan's own targets.
+  const MILESTONES = [
+    { rung: 'push-up', target: 39, sets: 1, strict: true, text: '39 push-ups in a row' },
+    { rung: 'table-row-feet-up', target: 15, sets: 3, text: '3 × 15 table rows, feet on a chair' },
+    { rung: 'wall-hold', target: 30, sets: 1, text: '30 s wall handstand' },
+    { rung: 'pistol-chair', target: 8, sets: 3, text: '3 × 8 pistol squats to a chair, each leg' },
+    { rung: 'hollow', target: 60, sets: 1, text: '60 s hollow hold' },
+    { rung: 'nordic', target: 5, sets: 3, text: '3 × 5 Nordic negatives' },
+  ];
+
+  // The circuit: five moves, work and rest by the clock. No jumping yet: daily impact is hard on knees at a heavier weight.
+  const CIRCUIT = {
+    moves: [
+      { name: 'Squat', cue: 'Steady pace, full depth, heels down.' },
+      { name: 'Push-up', push: true, cue: 'One rung easier than your strength rung, so you can keep moving.' },
+      { name: 'Slow mountain climbers', cue: 'Hands under your shoulders, bring one knee to your chest, then the other. No hopping.' },
+      { name: 'Reverse lunge', cue: 'Step back, back knee towards the floor, alternate legs.' },
+      { name: 'Plank shoulder taps', cue: 'High plank, feet wide, tap the opposite shoulder without rocking your hips.' },
+    ],
+    levels: [
+      { rounds: 4, work: 40, rest: 20 },
+      { rounds: 4, work: 45, rest: 15 },
+      { rounds: 5, work: 45, rest: 15 },
+      { rounds: 5, work: 50, rest: 10 },
+    ],
+  };
+  const MOBILITY = ['Couch stretch, 1 min each side', 'Thoracic rotations, 8 each side', 'Cat-cow, 10 slow', 'Pigeon stretch, 1 min each side', 'Wrist circles and rocks, 1 min'];
+  const DAILY = ['Hollow hold, 2 × 20–30 s', 'Wall plank or handstand hold, 2 × 20–30 s', 'Deep squat sit, 1 min'];
+
+  const PLAN = [
+    { id: 'strength', name: 'Strength', short: 'Strength', kind: 'ladder', wds: [1, 3, 5], mins: 40, warmup: [
+      { name: 'Arm circles, forwards then back', reps: '10 each' },
+      { name: 'Cat-cow', reps: '8' },
+      { name: 'Wrist circles and rocks', reps: '30 s' },
+      { name: 'Bodyweight squat, slow', reps: '10' },
+      { name: 'Glute bridge', reps: '10' },
+      { name: 'Scapular push-ups: arms straight, squeeze then spread your shoulder blades', reps: '10' },
+    ], after: 'Then get your steps in: 8,000–10,000 today.' },
+    { id: 'circuit', name: 'Circuit', short: 'Circuit', kind: 'circuit', wds: [2, 6], mins: 25, warmup: [
+      { name: 'March on the spot', reps: '1 min' },
+      { name: 'Arm circles, forwards then back', reps: '10 each' },
+      { name: 'Hip circles', reps: '10 each way' },
+      { name: 'Bodyweight squat', reps: '10' },
+      { name: 'Incline push-up', reps: '8' },
+    ], after: 'Then the daily 5 minutes, and your steps: 8,000–10,000 today.' },
+    { id: 'easy', name: 'Easy day', short: 'Easy', kind: 'easy', wds: [4, 0], mins: 55, after: 'Recovery is part of the plan. Sleep counts too.' },
+  ];
   const SESSION = Object.fromEntries(PLAN.map((s) => [s.id, s]));
-  const BY_WD = Object.fromEntries(PLAN.map((s) => [s.wd, s]));
+  const BY_WD = {};
+  for (const s of PLAN) for (const wd of s.wds) BY_WD[wd] = s;
+  const WD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
-  // Alternatives: an easier, machine or dumbbell swap for each lift, for when the machine is taken or a lift
-  // doesn't suit you that day. A swap keeps the slot's sets and reps but logs under its own name, so its weights
-  // never mix into the chart of the lift it stands in for. Bodyweight swaps start at 0 kg.
-  const ALT = {
-    'smith-squat': { name: 'Smith machine squat', tag: 'Machine', cue: 'Feet a little in front of the bar, shoulder-width. Sit down between your heels, then drive up.' },
-    'goblet-squat': { name: 'Goblet squat', tag: 'Dumbbell · easier', step: 2, cue: 'One dumbbell held at your chest. Sit down between your heels, chest up, then stand. Log the dumbbell.' },
-    'db-split-squat': { name: 'Dumbbell split squat', tag: 'Dumbbell', step: 2, cue: 'Log the weight of one dumbbell. Long stance, back knee down towards the floor, front heel down. Do every rep on one leg, then the other.' },
-    'db-rdl': { name: 'Dumbbell Romanian deadlift', tag: 'Dumbbell', step: 2, cue: 'Log the weight of one dumbbell. Soft knees, push your hips back, dumbbells close to your legs, flat back.' },
-    'smith-hip-thrust': { name: 'Smith machine hip thrust', tag: 'Machine', cue: 'Upper back on a bench, bar over your hips on a pad. Drive your hips up until your body is flat, squeeze, lower slowly.' },
-    'leg-press-quads': { name: 'Leg press, feet low and narrow', tag: 'Machine', cue: 'Feet low on the platform, hip-width, so the knees travel forwards. Works the front of the thigh like the extension.' },
-    'heel-goblet': { name: 'Goblet squat, heels raised', tag: 'Dumbbell', step: 2, cue: 'Heels on a small plate, one dumbbell at your chest, knees forwards over the toes, upright body.' },
-    'lying-leg-curl': { name: 'Lying leg curl', tag: 'Machine', cue: 'Hips pressed into the pad, curl all the way up, slow on the way down.' },
-    'db-leg-curl': { name: 'Dumbbell leg curl', tag: 'Dumbbell · easier', step: 2, cue: 'Lie face down on a bench, one dumbbell held between your feet. Curl it up, lower slowly.' },
-    'leg-press-calf': { name: 'Calf press on the leg press', tag: 'Machine', cue: 'Balls of your feet on the bottom edge of the platform, knees straight. Full stretch, push, one-second pause.' },
-    'db-calf': { name: 'Single-leg dumbbell calf raise', tag: 'Dumbbell', step: 2, cue: 'Log the dumbbell. Ball of one foot on a step, hold something for balance. Full stretch at the bottom.' },
-    'smith-ohp': { name: 'Smith machine shoulder press', tag: 'Machine', cue: 'Seated, bench upright, bar in front of your face. Press to just short of locking out.' },
-    'db-ohp': { name: 'Seated dumbbell shoulder press', tag: 'Dumbbell', step: 2, cue: 'Log the weight of one dumbbell. Back on an upright bench, press up and slightly in, lower to chin height.' },
-    'db-rear-fly': { name: 'Chest-supported dumbbell rear-delt fly', tag: 'Dumbbell', step: 2, cue: 'Log one dumbbell. Lie face down on an incline bench, arms long, raise them out to the sides, pause.' },
-    'band-pull-apart': { name: 'Band pull-apart', tag: 'Easier', start: 0, cue: 'Log 0 kg. Hold a band at shoulder height, arms straight, pull it apart until it touches your chest.' },
-    'db-bench': { name: 'Dumbbell bench press', tag: 'Dumbbell', step: 2, cue: 'Log the weight of one dumbbell. Shoulder blades pinched, lower to the sides of your chest, elbows about 45°.' },
-    'chest-press': { name: 'Seated chest press machine', tag: 'Machine', cue: 'Handles at mid-chest height, back flat on the pad, press without locking out.' },
-    'push-up': { name: 'Push-ups', tag: 'Easier', start: 0, cue: 'Log 0 kg. Body straight, chest to a fist’s height off the floor. On your knees counts.' },
-    'db-incline': { name: 'Incline dumbbell press', tag: 'Dumbbell', step: 2, cue: 'Log the weight of one dumbbell. Bench at about 30°, lower to your upper chest.' },
-    'smith-incline': { name: 'Smith machine incline press', tag: 'Machine', cue: 'Bench at about 30° under the bar, lower to your upper chest.' },
-    'db-fly': { name: 'Dumbbell fly', tag: 'Dumbbell', step: 2, cue: 'Log the weight of one dumbbell. Flat bench, slight bend in the elbows, wide arc down to a stretch, squeeze back up.' },
-    'machine-lat-raise': { name: 'Lateral raise machine', tag: 'Machine', cue: 'Pads on the outside of your elbows, raise to shoulder height, lower slowly.' },
-    'seated-lat-raise': { name: 'Seated dumbbell lateral raise', tag: 'Easier', step: 2, cue: 'Log one dumbbell. Sitting stops you swinging. Lead with the elbows, stop at shoulder height.' },
-    'db-overhead-ext': { name: 'Overhead dumbbell triceps extension', tag: 'Dumbbell', step: 2, cue: 'Log the dumbbell. Seated, one dumbbell in both hands behind your head, elbows pointing up, straighten your arms.' },
-    'dip-machine': { name: 'Seated dip machine', tag: 'Machine', cue: 'Elbows tucked in, push down until your arms are straight, slow on the way up.' },
-    'underhand-pulldown': { name: 'Underhand lat pulldown', tag: 'Machine · easier', cue: 'Palms facing you, shoulder-width. Pull the bar to your upper chest, elbows down to your sides.' },
-    'negative-chin': { name: 'Slow negative chin-ups', tag: 'Easier', start: 0, cue: 'Log 0 kg. Step up so your chin is over the bar, then lower yourself over 3–5 seconds. Count each lowering as a rep.' },
-    'db-chest-row': { name: 'Chest-supported dumbbell row', tag: 'Dumbbell', step: 2, cue: 'Log the weight of one dumbbell. Lie face down on an incline bench, row the dumbbells to your ribs, squeeze.' },
-    'machine-row': { name: 'Seated row machine', tag: 'Machine', cue: 'Chest on the pad, pull the handles to your ribs, elbows close, one-second squeeze.' },
-    'db-row': { name: 'Single-arm dumbbell row', tag: 'Dumbbell', step: 2, cue: 'Log the dumbbell. One hand and knee on a bench, pull the dumbbell to your hip, back flat. All reps one side, then the other.' },
-    'iso-pulldown': { name: 'Iso-lateral front pulldown', tag: 'Machine', cue: 'Thighs under the pads, pull the handles down to your shoulders, elbows to your sides.' },
-    'db-pullover': { name: 'Dumbbell pullover', tag: 'Dumbbell', step: 2, cue: 'Log the dumbbell. Lie across a bench, one dumbbell over your chest, lower it behind your head with soft elbows, pull it back.' },
-    'preacher-curl': { name: 'Machine preacher curl', tag: 'Machine', cue: 'Armpits tight to the top of the pad, curl up, lower all the way down slowly.' },
-    'concentration-curl': { name: 'Concentration curl', tag: 'Easier', step: 2, cue: 'Log the dumbbell. Seated, elbow braced against your inner thigh, one arm at a time.' },
-    'cross-hammer': { name: 'Cross-body hammer curl', tag: 'Dumbbell', step: 2, cue: 'Log one dumbbell. Thumbs up, curl across your body towards the other shoulder.' },
-    'back-ext-machine': { name: 'Back extension machine', tag: 'Machine', cue: 'Seated, pad across your upper back. Push back until you’re upright, slow on the return.' },
-    'bird-dog': { name: 'Bird dog', tag: 'Easier', start: 0, cue: 'Log 0 kg. On hands and knees, reach one arm forwards and the other leg back, hold two seconds, swap. Each side is one rep.' },
-    'knee-raise': { name: 'Captain’s chair knee raise', tag: 'Machine', start: 0, cue: 'Log 0 kg, or a dumbbell between your feet. Back on the pad, raise your knees to your chest, lower slowly.' },
-    'dead-bug': { name: 'Dead bug', tag: 'Easier', start: 0, cue: 'Log 0 kg. On your back, arms up, knees bent. Lower one arm and the opposite leg towards the floor, back flat, swap.' },
-  };
-  const ALTS = {
-    'hack-squat': ['smith-squat', 'goblet-squat'], 'leg-press': ['smith-squat', 'db-split-squat'], 'leg-press-light': ['goblet-squat', 'smith-squat'],
-    'smith-rdl': ['db-rdl', 'smith-hip-thrust'], 'leg-ext': ['leg-press-quads', 'heel-goblet'], 'leg-curl': ['lying-leg-curl', 'db-leg-curl'],
-    calf: ['leg-press-calf', 'db-calf'], viking: ['smith-ohp', 'db-ohp'], 'shoulder-press': ['db-ohp', 'smith-ohp'],
-    'rear-delt': ['db-rear-fly', 'band-pull-apart'], 'iso-chest': ['db-bench', 'chest-press', 'push-up'], 'iso-incline': ['db-incline', 'smith-incline'],
-    'pec-fly': ['db-fly'], 'db-lat-raise': ['machine-lat-raise', 'seated-lat-raise'], pushdown: ['db-overhead-ext', 'dip-machine'],
-    'assisted-chin': ['underhand-pulldown', 'negative-chin'], 'iso-row': ['db-chest-row', 'machine-row'], 'wide-pulldown': ['db-row', 'iso-pulldown'],
-    pullover: ['db-pullover'], 'db-curl': ['preacher-curl', 'concentration-curl'], 'hammer-curl': ['cross-hammer', 'preacher-curl'],
-    'back-ext': ['back-ext-machine', 'bird-dog'], 'reverse-crunch': ['knee-raise', 'dead-bug'],
-  };
-  for (const [pid, ids] of Object.entries(ALTS)) for (const id of ids) if (!LIFTS[id]) {
-    const p = LIFTS[pid], a = ALT[id];
-    LIFTS[id] = { ...p, ...a, id, start: a.start ?? null, step: a.step ?? p.step, assist: false, alt: true, parent: pid };
-  }
-  // A slot in today's workout: the planned lift, or the swap chosen for it, with the slot's sets and reps.
-  const slotLift = (l) => { const a = active?.swap?.[l.id]; return a && LIFTS[a] ? { ...LIFTS[a], sets: l.sets, lo: l.lo, hi: l.hi, main: l.main } : l; };
-
-  // Benchmarks for a fit, athletic 78 kg man: Strength Level's Intermediate one-rep max for men (stronger than
-  // half the lifts its users log), read between its 75 kg and 80 kg bodyweight rows (strengthlevel.com, Dec 2026).
-  // Each is shown as a working set in the lift's own rep range, using Epley: 1RM = kg × (1 + reps / 30).
-  // Strength Level lists no standard for the rear-delt, incline, pullover, back extension and crunch machines.
-  // Machines differ from gym to gym, so treat machine goals as rough.
-  const GOALS = { 'hack-squat': 149, 'leg-press': 224, 'smith-rdl': 122, 'leg-ext': 101, 'leg-curl': 81, calf: 138, viking: 74, 'shoulder-press': 74,
-    'iso-chest': 87, 'pec-fly': 87, 'db-lat-raise': 16, pushdown: 55, 'iso-row': 85, 'wide-pulldown': 83, 'db-curl': 22, 'hammer-curl': 24 };
-  const CHIN_GOAL = 13;   // Intermediate chin-ups in one set, same source (push-ups: 39, in the Progress note)
-  const e1rm = (sets) => Math.max(...sets.map((s) => s.kg * (1 + s.reps / 30)));
-  function goalFor(l) {
-    if (l.id === 'assisted-chin') return { text: `no assistance, then ${CHIN_GOAL} in a row` };
-    const orm = GOALS[l.id];
-    if (!orm) return null;
-    const r = l.step === 2 ? 1 : 2.5;
-    const kg = Math.round(orm / (1 + l.hi / 30) / r) * r;
-    return { orm, kg, text: `${fmt(kg)} kg × ${l.hi}` };
-  }
-  const goalLifts = () => Object.values(LIFTS).filter((l) => !l.alt && goalFor(l));
-  // How far along the goal is, 0 to 1, from the best set ever logged.
-  function goalShare(l) {
-    const h = history(l.id), g = goalFor(l);
-    if (!h.length || !g) return null;
-    if (l.id === 'assisted-chin') {
-      const free = h.flatMap((x) => x.sets).filter((s) => s.kg === 0);
-      return free.length ? Math.min(1, Math.max(...free.map((s) => s.reps)) / CHIN_GOAL) : null;
-    }
-    return Math.min(1, Math.max(...h.map((x) => e1rm(x.sets))) / g.orm);
-  }
-  const restFor = (l) => (l.main ? 90 : 60);
+  // The old four-day gym plan (October to December 2026). Its logs stay in History (read-only) and in a short list on Progress.
+  const GYM = { legs: 'Legs', push: 'Push', pull: 'Pull', full: 'Full body' };
+  const GYM_LIFTS = {'hack-squat':'Hack squat','leg-press':'Leg press','smith-rdl':'Smith machine Romanian deadlift','leg-ext':'Leg extension','leg-curl':'Seated leg curl',calf:'Standing calf raise',viking:'Viking press','shoulder-press':'Iso-lateral shoulder press','rear-delt':'Reverse pec deck','iso-chest':'Iso-lateral bench press','iso-incline':'Iso-lateral incline press','pec-fly':'Pec deck fly','db-lat-raise':'Dumbbell lateral raise',pushdown:'Triceps pushdown (cable)','assisted-chin':'Assisted chin-up machine','iso-row':'Iso-lateral row','wide-pulldown':'Wide-grip lat pulldown',pullover:'Pullover machine','db-curl':'Dumbbell curl','hammer-curl':'Dumbbell hammer curl','back-ext':'Back extension','leg-press-light':'Leg press (light)','reverse-crunch':'Reverse crunch','smith-squat':'Smith machine squat','goblet-squat':'Goblet squat','db-split-squat':'Dumbbell split squat','db-rdl':'Dumbbell Romanian deadlift','smith-hip-thrust':'Smith machine hip thrust','leg-press-quads':'Leg press, feet low and narrow','heel-goblet':'Goblet squat, heels raised','lying-leg-curl':'Lying leg curl','db-leg-curl':'Dumbbell leg curl','leg-press-calf':'Calf press on the leg press','db-calf':'Single-leg dumbbell calf raise','smith-ohp':'Smith machine shoulder press','db-ohp':'Seated dumbbell shoulder press','db-rear-fly':'Chest-supported dumbbell rear-delt fly','band-pull-apart':'Band pull-apart','db-bench':'Dumbbell bench press','chest-press':'Seated chest press machine','push-up':'Push-ups','db-incline':'Incline dumbbell press','smith-incline':'Smith machine incline press','db-fly':'Dumbbell fly','machine-lat-raise':'Lateral raise machine','seated-lat-raise':'Seated dumbbell lateral raise','db-overhead-ext':'Overhead dumbbell triceps extension','dip-machine':'Seated dip machine','underhand-pulldown':'Underhand lat pulldown','negative-chin':'Slow negative chin-ups','db-chest-row':'Chest-supported dumbbell row','machine-row':'Seated row machine','db-row':'Single-arm dumbbell row','iso-pulldown':'Iso-lateral front pulldown','db-pullover':'Dumbbell pullover','preacher-curl':'Machine preacher curl','concentration-curl':'Concentration curl','cross-hammer':'Cross-body hammer curl','back-ext-machine':'Back extension machine','bird-dog':'Bird dog','knee-raise':'Captain’s chair knee raise','dead-bug':'Dead bug'};
 
   const $ = (id) => document.getElementById(id);
   const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -571,56 +567,101 @@ button.day { cursor: pointer; }
   const TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
   let store = null;        // where the log is kept: local (this browser) or cloud (Supabase); null if neither works
-  let logs = [];           // { id, date, session, entries: { liftId: [{ kg, reps }] }, savedAt }
+  let logs = [];           // { id, date, session, entries, savedAt }; entries depend on the session (see README)
   let picked = null;       // the session shown on the Train tab when no workout is running
-  let active = null;       // the workout in progress: { sid, date, started, edit, sets: { liftId: [{ kg, reps, done }] } }
-  let summary = null;      // the card shown after saving a workout
+  let active = null;       // the session in progress (see startWorkout)
+  let summary = null;      // the card shown after saving a session
   let histAll = false;     // history shows the latest 20 unless asked for all
 
-  // ---- lift maths ----
-  const topKg = (sets) => Math.max(...sets.map((s) => s.kg));
-  const setsText = (sets) => {
-    const kgs = [...new Set(sets.map((s) => s.kg))];
-    return kgs.length === 1 ? `${fmt(kgs[0])} kg × ${sets.map((s) => s.reps).join(', ')}` : sets.map((s) => `${fmt(s.kg)}×${s.reps}`).join(', ');
-  };
-  function history(liftId) {
-    return logs.filter((l) => l.entries && Array.isArray(l.entries[liftId]) && l.entries[liftId].length)
-      .sort((a, b) => (a.date + (a.savedAt || 0)).localeCompare(b.date + (b.savedAt || 0)))
-      .map((l) => ({ date: l.date, sets: l.entries[liftId] }));
+  // ---- ladder maths ----
+  const isHome = (l) => !!SESSION[l.session];
+  const byDate = (list) => [...list].sort((a, b) => (a.date + (a.savedAt || 0)).localeCompare(b.date + (b.savedAt || 0)));
+  const unitOf = (r) => (r.unit === 's' ? ' s' : '');
+  // One ladder's sessions, oldest first: [{ date, sets: [{ rung, reps }] }]. Sets on a rung it doesn't know are left out.
+  function ladderHist(slotId) {
+    return byDate(logs.filter((l) => l.session === 'strength' && Array.isArray(l.entries?.[slotId])))
+      .map((l) => ({ date: l.date, sets: l.entries[slotId].filter((s) => RUNG[s.rung]?.slot === slotId && s.reps > 0) }))
+      .filter((x) => x.sets.length);
   }
-  // Double progression: every set at the top of the range earns the next step.
-  // `before` leaves out a date (the log being edited), so editing a session shows what it was measured against.
-  function suggest(lift, before) {
-    const h = before ? history(lift.id).filter((x) => x.date < before) : history(lift.id);
+  const topRung = (sets) => sets.reduce((r, s) => (RUNG[s.rung].idx > r.idx ? RUNG[s.rung] : r), RUNG[sets[0].rung]);
+  const atTop = (sets) => { const r = topRung(sets); return sets.filter((s) => s.rung === r.id); };
+  // "Push-up 12, 11, 10", grouping sets by rung if a session mixed them.
+  function setsText(sets) {
+    const out = [];
+    for (const s of sets) { const last = out.at(-1); if (last?.rung === s.rung) last.reps.push(s.reps); else out.push({ rung: s.rung, reps: [s.reps] }); }
+    return out.map((g) => `${RUNG[g.rung].name} ${g.reps.join(', ')}${unitOf(RUNG[g.rung])}`).join(' · ');
+  }
+  // Where a session sits on its ladder, for charts: the rung, plus how far through its range the best set got.
+  const level = (sets) => { const r = topRung(sets); return r.idx + 1 + 0.9 * Math.min(1, Math.max(...atTop(sets).map((s) => s.reps)) / r.hi); };
+  // Next time's rung. `before` leaves out a date (the log being edited), so editing shows what it was measured against.
+  function suggest(slot, before) {
+    const h = ladderHist(slot.id).filter((x) => !before || x.date < before);
     const last = h.at(-1);
-    if (!last) return { kg: lift.start ?? null, note: lift.start != null
-      ? `First time: start at ${fmt(lift.start)} kg${lift.assist ? ' of assistance' : ''}. Too easy or too hard? Change it.`
-      : `First time: pick a weight you can do ${lift.sets} sets of ${lift.lo}–${lift.hi} with.` };
-    const kg = topKg(last.sets);
-    const allTop = last.sets.length >= lift.sets && last.sets.every((s) => s.reps >= lift.hi);
-    if (!allTop) return { kg, note: `Same weight. Beat ${last.sets.map((s) => s.reps).join(', ')}.`, last };
-    // Assisted lifts get stronger by taking weight off.
-    if (lift.assist) {
-      const next = Math.max(0, kg - lift.step);
-      return { kg: next, up: next < kg, note: next < kg ? `Every set hit ${lift.hi} last time: drop the assistance to ${fmt(next)} kg.` : `Every set hit ${lift.hi} with no assistance. Try real chin-ups.`, last };
+    if (!last) { const r = RUNG[slot.start]; return { rung: r.id, note: `First time: start here, or on the hardest rung you can do ${slot.sets} × ${r.lo}${unitOf(r)} of with clean form.` }; }
+    const r = topRung(last.sets), at = atTop(last.sets);
+    if (at.length >= slot.sets && at.every((s) => s.reps >= r.hi)) {
+      const next = slot.rungs[r.idx + 1];
+      return next ? { rung: next.id, up: true, last, note: `Every set hit ${r.hi}${unitOf(r)} last time: move up to ${next.name.toLowerCase()}.` }
+        : { rung: r.id, last, note: 'Top of the ladder. Take 3 seconds on the way down, or add a rep.' };
     }
-    return { kg: kg + lift.step, up: true, note: `Every set hit ${lift.hi} last time: go up to ${fmt(kg + lift.step)} kg.`, last };
+    return { rung: r.id, last, note: `Same rung. Beat ${at.map((s) => s.reps).join(', ')}${unitOf(r)}.` };
   }
-  // A session's score: heaviest weight first (least assistance on an assisted lift), then total reps at that weight.
-  const score = (sets, assist) => { const kg = assist ? Math.min(...sets.map((s) => s.kg)) : topKg(sets); return [assist ? -kg : kg, sets.filter((s) => s.kg === kg).reduce((n, s) => n + s.reps, 0)]; };
+  // A session's score: the highest rung first, then total reps on it.
+  const score = (sets) => [topRung(sets).idx, atTop(sets).reduce((n, s) => n + s.reps, 0)];
   const beats = (a, b) => a[0] > b[0] || (a[0] === b[0] && a[1] > b[1]);
   const best = (list) => list.reduce((b, s) => (beats(s, b) ? s : b));
-  function verdict(h, lift) {
+  function verdict(h) {
     if (h.length < 2) return { cls: '', text: 'First log' };
-    const scores = h.map((x) => score(x.sets, lift.assist));
+    const scores = h.map((x) => score(x.sets));
     if (h.length >= 4 && !scores.slice(-3).some((s) => beats(s, best(scores.slice(0, -3))))) return { cls: 'stall', text: '■ Stalled' };
     if (beats(scores.at(-1), best(scores.slice(0, -1)))) return { cls: 'up', text: '▲ Stronger' };
     return { cls: '', text: '● Holding' };
   }
-  // Weight moved (kg × reps). Assisted lifts are left out: their kg is help, not load.
-  const volume = (entries) => Object.entries(entries).reduce((v, [id, sets]) => v + (LIFTS[id]?.assist ? 0 : sets.reduce((n, s) => n + s.kg * s.reps, 0)), 0);
-  const setCount = (entries) => Object.values(entries).reduce((n, sets) => n + sets.length, 0);
-  const kgText = (n) => (n >= 10000 ? `${fmt(Math.round(n / 100) / 10)}k` : Math.round(n).toLocaleString('en-GB'));
+  // How far along a milestone is, 0 to 1: the best session on its rung (its nth-best set when it asks for n sets).
+  // Moving past its rung counts as reached, except for push-ups, which ask for the count itself.
+  function milestoneShare(m) {
+    const r = RUNG[m.rung], h = ladderHist(r.slot);
+    if (!m.strict && h.some((x) => topRung(x.sets).idx > r.idx)) return 1;
+    let top = null;
+    for (const x of h) {
+      const reps = x.sets.filter((s) => s.rung === m.rung).map((s) => s.reps).sort((a, b) => b - a);
+      if (reps.length >= m.sets) top = Math.max(top ?? 0, reps[m.sets - 1]);
+    }
+    return top == null ? null : Math.min(1, top / m.target);
+  }
+  const setCount = (entries) => SLOTS.reduce((n, s) => n + (Array.isArray(entries?.[s.id]) ? entries[s.id].length : 0), 0);
+
+  // ---- circuit maths ----
+  const circuitHist = (before) => byDate(logs.filter((l) => l.session === 'circuit' && l.entries?.circuit?.[0] && (!before || l.date < before)))
+    .map((l) => ({ date: l.date, ...l.entries.circuit[0] }));
+  // Two full circuits in a row at a level earn the next one.
+  function circuitNext(before) {
+    const h = circuitHist(before), last = h.at(-1);
+    if (!last) return { level: 1, note: 'First time: level 1. Steady pace: you should be able to talk at the end.' };
+    const L = CIRCUIT.levels[last.level - 1] || CIRCUIT.levels[0];
+    const full = (x) => x && x.level === last.level && x.rounds >= L.rounds;
+    if (full(last) && full(h.at(-2)) && last.level < CIRCUIT.levels.length) return { level: last.level + 1, up: true, note: `Two full circuits at level ${last.level}: move up to level ${last.level + 1}.` };
+    return { level: last.level, note: `Level ${last.level} again. Last time: ${last.rounds} of ${L.rounds} rounds.` };
+  }
+  const levelText = (n) => { const L = CIRCUIT.levels[n - 1]; return `${L.rounds} rounds · ${L.work} s on, ${L.rest} s off`; };
+  // The circuit's push-ups: one rung below today's strength rung.
+  const circuitPush = () => SLOT.push.rungs[Math.max(0, RUNG[suggest(SLOT.push).rung].idx - 1)].name;
+  const moveName = (m) => (m.push ? circuitPush() : m.name);
+  // Where the timer is, worked out from the clock alone, so a locked phone or a reload doesn't throw it off.
+  // `active.t` is { start, paused }: paused holds the moment it was paused, or null while running.
+  function phase(c) {
+    const L = CIRCUIT.levels[c.level - 1], moves = CIRCUIT.moves.length, n = moves * L.rounds, seg = L.work + L.rest;
+    const total = n * seg - L.rest;   // no rest after the last move
+    if (!c.t) return { state: 'ready', L, n, total, done: 0 };
+    const t = ((c.t.paused ?? Date.now()) - c.t.start) / 1000;
+    if (t >= total) return { state: 'done', L, n, total, done: n, t: total };
+    // The first 3 seconds after Start: get ready for the first move.
+    if (t < 0) return { state: c.t.paused != null ? 'paused' : 'run', L, n, total, t: 0, i: -1, work: false, left: -t, move: 0, round: 1, done: 0, lead: true };
+    const i = Math.floor(t / seg), within = t - i * seg, work = within < L.work;
+    return { state: c.t.paused != null ? 'paused' : 'run', L, n, total, t, i, work, left: work ? L.work - within : seg - within,
+      move: i % moves, round: Math.floor(i / moves) + 1, done: i + (work ? 0 : 1) };
+  }
+  const roundsDone = (p) => Math.floor(p.done / CIRCUIT.moves.length);
 
   // ---- tabs ----
   const TABS = ['train', 'progress', 'history', 'you'];
@@ -629,14 +670,14 @@ button.day { cursor: pointer; }
     for (const t of TABS) $(`view-${t}`).hidden = t !== tab;
     $('title').textContent = { train: 'Train', progress: 'Progress', history: 'History', you: 'You' }[tab];
     // Keep the address in step, so the tab links (which change it) always fire.
-    if (location.hash !== `#${tab}`) window.history.replaceState(null, '', `#${tab}`);   // window.: history() below is the lift log
+    if (location.hash !== `#${tab}`) window.history.replaceState(null, '', `#${tab}`);
     document.querySelectorAll('.tabbar a').forEach((a) => { if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     if (scroll) window.scrollTo({ top: 0, behavior: 'instant' });
   }
   function route() {
     const h = location.hash.slice(1);
-    if (SESSION[h]) { if (!active) { picked = h; summary = null; renderTrain(true); } showTab('train'); return; }   // old links: #legs etc.
-    showTab(h || 'train');
+    if (SESSION[h]) { if (!active) { picked = h; summary = null; renderTrain(true); } showTab('train'); return; }
+    showTab(GYM[h] ? 'train' : h || 'train');   // old links: #legs etc.
   }
   addEventListener('hashchange', route);
   // Tapping the tab you're on goes back to its top.
@@ -645,212 +686,292 @@ button.day { cursor: pointer; }
   }));
 
   // ---- train: the week ----
-  const loggedOn = (k) => logs.filter((l) => l.date === k && SESSION[l.session]);
-  // This week's gym days before today with their session not logged this week.
-  function missedThisWeek() {
-    const today = todayKey(), ws = weekStart(today);
-    const done = new Set(logs.filter((l) => l.date >= ws && l.date <= today).map((l) => l.session));
-    return PLAN.filter((s) => { const k = shift(ws, (s.wd + 6) % 7); return k < today && !done.has(s.id); });
+  const loggedOn = (k) => logs.filter((l) => l.date === k && isHome(l));
+  // The first strength day this week, before today, with no strength session logged that day or since.
+  // Days before your first home session don't count.
+  function missedStrength() {
+    const today = todayKey(), ws = weekStart(today), first = logs.filter(isHome).map((l) => l.date).sort()[0];
+    if (!first) return null;
+    const passed = SESSION.strength.wds.map((wd) => shift(ws, (wd + 6) % 7)).filter((k) => k < today && k >= first).sort();
+    const done = logs.filter((l) => l.session === 'strength' && l.date >= ws && l.date <= today).length;
+    return passed.length > done ? passed.find((k) => !logs.some((l) => l.session === 'strength' && l.date === k)) || null : null;
   }
-  function defaultSession() {
-    const wd = new Date().getDay();
-    if (BY_WD[wd]) return BY_WD[wd].id;
-    const missed = missedThisWeek();
-    if (missed.length) return missed[0].id;
-    for (let i = 1; i <= 7; i++) if (BY_WD[(wd + i) % 7]) return BY_WD[(wd + i) % 7].id;
-    return PLAN[0].id;
-  }
+  const defaultSession = () => BY_WD[new Date().getDay()].id;
   function renderWeek() {
     const today = todayKey(), ws = weekStart(today), sid = picked || defaultSession();
     $('week').innerHTML = Array.from({ length: 7 }, (_, i) => {
-      const k = shift(ws, i), d = new Date(`${k}T12:00:00`), s = BY_WD[d.getDay()];
-      const did = loggedOn(k), shown = did[0] ? SESSION[did[0].session] : s;
-      const cls = ['day', shown ? `c-${shown.id}` : 'off', did.length ? 'done' : '', k === today ? 'is-today' : '', shown && shown.id === sid && !active ? 'picked' : ''].join(' ');
-      const inner = `<span class="dname">${d.toLocaleDateString('en-GB', { weekday: 'short' })}</span><span class="dnum">${d.getDate()}</span>
-        <span class="mark">${did.length ? TICK : ''}</span><span class="what">${shown ? esc(shown.name === 'Full body' ? 'Full' : shown.name) : 'Rest'}</span>`;
-      const label = `${d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}: ${shown ? shown.name : 'rest day'}${did.length ? ', done' : ''}${k === today ? ' (today)' : ''}`;
-      return shown ? `<button type="button" class="${cls}" data-pick="${shown.id}" aria-label="${esc(label)}">${inner}</button>` : `<div class="${cls}" role="img" aria-label="${esc(label)}">${inner}</div>`;
+      const k = shift(ws, i), d = new Date(`${k}T12:00:00`), did = loggedOn(k);
+      const shown = SESSION[(did.find((l) => l.session === BY_WD[d.getDay()].id) || did[0])?.session] || BY_WD[d.getDay()];
+      const cls = ['day', `c-${shown.id}`, did.length ? 'done' : '', k === today ? 'is-today' : '', shown.id === sid && k === today && !active ? 'picked' : ''].join(' ');
+      const label = `${d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}: ${shown.name}${did.length ? ', done' : ''}${k === today ? ' (today)' : ''}`;
+      return `<button type="button" class="${cls}" data-pick="${shown.id}" aria-label="${esc(label)}"><span class="dname">${d.toLocaleDateString('en-GB', { weekday: 'short' })}</span><span class="dnum">${d.getDate()}</span>
+        <span class="mark">${did.length ? TICK : ''}</span><span class="what">${esc(shown.short)}</span></button>`;
     }).join('');
     $('chips').innerHTML = PLAN.map((s) => `<button type="button" class="chip-btn c-${s.id}" data-pick="${s.id}" aria-pressed="${s.id === sid}">${esc(s.name)}</button>`).join('');
-    const missed = missedThisWeek().filter((s) => s.id !== sid);
-    $('nudge').innerHTML = missed.length && !active ? `<div class="banner c-${missed[0].id}"><span>Missed <b>${esc(missed[0].name)}</b> on ${esc(missed[0].day)}? Do it on your next gym day.</span><button class="btn" type="button" data-pick="${missed[0].id}">Show</button></div>` : '';
+    const missed = missedStrength(), todays = BY_WD[new Date().getDay()];
+    const offer = missed && sid !== 'strength' && todays.id !== 'strength' && !loggedOn(today).some((l) => l.session === 'strength');
+    $('nudge').innerHTML = offer && !active ? `<div class="banner c-strength"><span>Missed <b>strength</b> on ${esc(WD[new Date(`${missed}T12:00:00`).getDay()])}? Do it today instead of the ${esc(todays.name.toLowerCase())}.</span><button class="btn" type="button" data-pick="strength">Show</button></div>` : '';
     $('train-top').hidden = !!active;
   }
 
   // ---- train: a session before you start ----
+  // One line about a logged session: for the Done banner, History and the check-in.
+  function logLine(l) {
+    const e = l.entries || {};
+    if (l.session === 'strength') return `${plural(setCount(e), 'set')}`;
+    if (l.session === 'circuit') {
+      const c = e.circuit?.[0], L = c && CIRCUIT.levels[c.level - 1];
+      return [c ? `Level ${c.level} · ${c.rounds}${L ? ` of ${L.rounds}` : ''} rounds` : 'No circuit', e.daily?.[0] ? `daily ${e.daily[0].done} of ${e.daily[0].of}` : ''].filter(Boolean).join(' · ');
+    }
+    return [e.walk?.[0] ? `Walk ${e.walk[0].mins} min` : 'No walk', e.mobility?.[0] ? `mobility ${e.mobility[0].done} of ${e.mobility[0].of}` : '', e.daily?.[0] ? `daily ${e.daily[0].done} of ${e.daily[0].of}` : ''].filter(Boolean).join(' · ');
+  }
+  function whenText(s) {
+    const wd = new Date().getDay();
+    if (s.wds.includes(wd)) return `Today · ${WD[wd]}`;
+    if (s.id === 'strength' && missedStrength()) return `Missed · ${WD[new Date(`${missedStrength()}T12:00:00`).getDay()]}`;
+    const ahead = Math.min(...s.wds.map((w) => (w - wd + 7) % 7));
+    return ahead === 1 ? `Tomorrow · ${WD[(wd + 1) % 7]}` : WD[(wd + ahead) % 7];
+  }
   function previewHtml(s) {
-    const today = todayKey(), wd = new Date().getDay();
-    const doneToday = logs.find((l) => l.id === `${today}_${s.id}`);
-    const sets = s.lifts.reduce((n, l) => n + l.sets, 0);
-    const ahead = (s.wd - wd + 7) % 7;
-    const missed = missedThisWeek().some((m) => m.id === s.id);
-    const when = ahead === 0 ? `Today · ${s.day}` : missed ? `Missed · ${s.day}` : ahead === 1 ? `Tomorrow · ${s.day}` : s.day;
-    const restDay = !BY_WD[wd] && !loggedOn(today).length;
+    const doneToday = logs.find((l) => l.id === `${todayKey()}_${s.id}`);
+    const stats = s.kind === 'ladder' ? `<span><b>${SLOTS.length}</b> moves</span><span><b>${SLOTS.length * 3}</b> sets</span>`
+      : s.kind === 'circuit' ? `<span><b>${CIRCUIT.moves.length}</b> moves</span><span><b>${CIRCUIT.levels[circuitNext().level - 1].rounds}</b> rounds</span>`
+      : '<span><b>45</b> min walk</span><span><b>10</b> min mobility</span>';
+    const body = s.kind === 'ladder' ? ladderPreview() : s.kind === 'circuit' ? circuitPreview() : easyPreview();
     return `<article class="stack c-${s.id}" style="gap:16px">
-      <div class="s-head"><p class="eyebrow">${esc(when)}</p><h2>${esc(s.name)}</h2>
-        <p class="stats"><span><b>${s.lifts.length}</b> exercises</span><span><b>${sets}</b> sets</span><span><b>~45</b> min + stairs</span></p>
-        ${restDay && !missed ? '<p class="small muted">Today is a rest day. Here’s what’s next.</p>' : ''}</div>
-      ${doneToday ? `<div class="banner c-${s.id}"><span><b>Done today</b> · ${plural(setCount(doneToday.entries), 'set')} · ${kgText(volume(doneToday.entries))} kg</span><button class="btn" type="button" data-edit="${esc(doneToday.id)}">Edit</button></div>`
-        : `<button class="btn primary big" type="button" data-start="${s.id}">Start ${esc(s.name.toLowerCase())}</button>`}
-      ${warmupHtml(s, !doneToday)}
-      <div class="card"><ol class="ex-list">${s.lifts.map((l) => {
-        const sg = suggest(l);
-        const last = sg.last ? `Last: <b>${esc(setsText(sg.last.sets))}</b>${sg.up ? ` · <span class="up-tag">next ${fmt(sg.kg)} kg ${l.assist ? '▼' : '▲'}</span>` : ''}`
-          : l.start != null ? `Start at <b>${fmt(l.start)} kg</b>${l.assist ? ' of assistance' : ''}` : '';
-        const g = goalFor(l), alts = ALTS[l.id] || [];
-        return `<li class="ex-item"><span class="name">${esc(l.name)}${l.main ? '<span class="main-tag">Main</span>' : ''}</span><span class="rx">${l.sets} × ${l.lo}–${l.hi}</span>
-          ${last ? `<span class="last">${last}</span>` : ''}${g ? `<span class="goal">Goal: <b>${esc(g.text)}</b></span>` : ''}<span class="cue">${esc(l.cue)}</span>
-          ${alts.length ? `<span class="alts">Or: ${alts.map((id) => `${esc(LIFTS[id].name)} <i>${esc(LIFTS[id].tag.toLowerCase())}</i>`).join(' · ')}</span>` : ''}</li>`;
-      }).join('<li aria-hidden="true" style="border-top:1px solid var(--line);margin:4px 0 4px 42px"></li>')}</ol></div>
-      <p class="finisher"><b>Then</b> ${esc(s.finisher)}</p>
+      <div class="s-head"><p class="eyebrow">${esc(whenText(s))}</p><h2>${esc(s.name)}</h2>
+        <p class="stats">${stats}<span><b>~${s.mins}</b> min</span></p></div>
+      ${doneToday ? `<div class="banner c-${s.id}"><span><b>Done today</b> · ${esc(logLine(doneToday))}</span><button class="btn" type="button" data-edit="${esc(doneToday.id)}">Edit</button></div>`
+        : `<button class="btn primary big" type="button" data-start="${s.id}">${s.kind === 'easy' ? 'Start the easy day' : `Start ${esc(s.name.toLowerCase())}`}</button>`}
+      ${s.warmup ? warmupHtml(s, !doneToday) : ''}
+      ${body}
+      <p class="finisher">${esc(s.after)}</p>
     </article>`;
   }
+  function ladderPreview() {
+    return GROUPS.map((g) => `<div class="card"><p class="eyebrow" style="margin-bottom:8px">${g.id} · ${esc(g.name)} · back and forth</p><ol class="ex-list">${g.slots.map((slot) => {
+      const sg = suggest(slot), r = RUNG[sg.rung];
+      const lastText = sg.last && (topRung(sg.last.sets).id === r.id ? `${atTop(sg.last.sets).map((s) => s.reps).join(', ')}${unitOf(r)}` : setsText(sg.last.sets));
+      const last = sg.last ? `Last: <b>${esc(lastText)}</b>${sg.up ? ' · <span class="up-tag">new rung ▲</span>' : ''}` : '';
+      return `<li class="ex-item"><span class="name">${esc(r.name)}</span><span class="rx">${slot.sets} × ${r.lo}–${r.hi}${unitOf(r)}</span>
+        <span class="last"><span class="muted">${esc(slot.name)} · rung ${r.idx + 1} of ${slot.rungs.length}${r.each ? ' · each side' : ''}</span></span>
+        ${last ? `<span class="last">${last}</span>` : ''}<span class="cue">${esc(r.cue)}</span></li>`;
+    }).join('<li aria-hidden="true" style="border-top:1px solid var(--line);margin:4px 0 4px 42px"></li>')}</ol></div>`).join('');
+  }
+  function circuitPreview() {
+    const sg = circuitNext();
+    return `<div class="card stack"><p class="eyebrow">Level ${sg.level} · ${esc(levelText(sg.level))}</p>
+      <p class="note${sg.up ? ' up' : ''}">${esc(sg.note)}</p>
+      <ol class="ex-list">${CIRCUIT.moves.map((m) => `<li class="ex-item"><span class="name">${esc(moveName(m))}</span><span class="rx"></span><span class="cue">${esc(m.cue)}</span></li>`).join('')}</ol>
+      <p class="small muted">No jumping for now: daily impact is hard on knees and Achilles tendons at a heavier weight. Add jumps later if your joints feel fine.</p></div>`;
+  }
+  const listCard = (title, items) => `<div class="card stack" style="gap:6px"><p class="eyebrow">${esc(title)}</p><ul class="plain">${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div>`;
+  function easyPreview() {
+    return `<div class="card stack" style="gap:6px"><p class="eyebrow">Walk · 45 min</p><p class="small">Brisk: a pace where you can talk but not sing. Outside if you can.</p></div>
+      ${listCard('Mobility · 10 min', MOBILITY)}${listCard('Daily 5 minutes', DAILY)}`;
+  }
   function warmupHtml(s, open) {
-    const first = s.lifts[0];
-    return `<details class="warmup c-${s.id}" data-keep="warmup"${open ? ' open' : ''}><summary><span>Warm-up <span class="sub">· 8 kg dumbbells · 5 min</span></span></summary>
+    return `<details class="warmup c-${s.id}" data-keep="warmup"${open ? ' open' : ''}><summary><span>Warm-up <span class="sub">· 5 min</span></span></summary>
       <div class="wu-body"><ul>${s.warmup.map((m) => `<li>${esc(m.name)}<span>${esc(m.reps)}</span></li>`).join('')}</ul>
-      <p class="wu-note">${esc(WARMUP.rounds)} ${first.main ? `Then one easy set of ${esc(first.name.toLowerCase())} ${first.assist ? 'with extra assistance' : 'at about half your working weight'}.` : ''}</p></div></details>`;
+      <p class="wu-note">One easy round, straight through.</p></div></details>`;
   }
 
-  // ---- train: the workout ----
-  // The workout lives in `active` and is copied to this browser on every change, so a reload, a locked phone
-  // or a closed tab doesn't lose it.
+  // ---- train: the session ----
+  // The session lives in `active` and is copied to this browser on every change, so a reload, a locked phone
+  // or a closed tab doesn't lose it. Every kind has { sid, date, started, edit }; then
+  //   strength: rung { slotId: rungId }, sets { slotId: [{ reps, done }] }
+  //   circuit:  level, t (the timer), rounds (typed), daily [bool]
+  //   easy:     walk (typed), walkDone, mob [bool], daily [bool]
   const DRAFT = 'gym-plan:v1:draft';
   const saveDraft = () => { try { if (active) localStorage.setItem(DRAFT, JSON.stringify(active)); else localStorage.removeItem(DRAFT); } catch {} };
   function loadDraft() {
     try {
-      const d = JSON.parse(localStorage.getItem(DRAFT));
-      if (d && SESSION[d.sid] && /^\d{4}-\d{2}-\d{2}$/.test(d.date) && d.sets && typeof d.sets === 'object') return d;
+      const d = JSON.parse(localStorage.getItem(DRAFT)), s = SESSION[d?.sid];
+      if (s && /^\d{4}-\d{2}-\d{2}$/.test(d.date) && (s.kind !== 'ladder' || (d.sets && d.rung && SLOTS.every((x) => RUNG[d.rung[x.id]] && Array.isArray(d.sets[x.id]))))
+        && (s.kind !== 'circuit' || CIRCUIT.levels[d.level - 1]) && (s.kind === 'ladder' || Array.isArray(d.daily))) return d;
     } catch {}
     return null;
   }
+  const ticks = (list, n) => list.map((_, i) => i < (n || 0));
   function startWorkout(sid, date = todayKey()) {
-    const s = SESSION[sid];
-    const existing = logs.find((l) => l.id === `${date}_${sid}`);
+    const s = SESSION[sid], existing = logs.find((l) => l.id === `${date}_${sid}`), e = existing?.entries || {};
     // `edit` holds the date the log was saved under, so moving it to another date moves it rather than copies it.
-    active = { sid, date, started: existing ? null : Date.now(), edit: existing ? date : null, sets: {}, swap: {} };
-    for (const l of s.lifts) {
-      // Editing a log that used a swap: put the swap back in its slot.
-      let id = l.id;
-      if (existing && !existing.entries?.[l.id]) {
-        const a = (ALTS[l.id] || []).find((x) => existing.entries?.[x] && !Object.values(active.swap).includes(x));
-        if (a) { active.swap[l.id] = a; id = a; }
+    active = { sid, date, started: existing ? null : Date.now(), edit: existing ? date : null };
+    if (s.kind === 'ladder') {
+      active.rung = {}; active.sets = {};
+      for (const slot of SLOTS) {
+        const prev = (e[slot.id] || []).filter((x) => RUNG[x.rung]?.slot === slot.id && x.reps > 0);
+        active.rung[slot.id] = prev.length ? topRung(prev).id : suggest(slot, existing ? date : undefined).rung;
+        active.sets[slot.id] = Array.from({ length: Math.max(slot.sets, prev.length) }, (_, i) => (prev[i] ? { reps: String(prev[i].reps), done: true } : { reps: '', done: false }));
       }
-      const prev = existing?.entries?.[id] || [];
-      active.sets[l.id] = Array.from({ length: Math.max(l.sets, prev.length) }, (_, i) => (prev[i]
-        ? { kg: fmt(prev[i].kg), reps: String(prev[i].reps), done: true } : { kg: '', reps: '', done: false }));
+    } else if (s.kind === 'circuit') {
+      const c = e.circuit?.[0];
+      Object.assign(active, { level: CIRCUIT.levels[c?.level - 1] ? c.level : circuitNext(existing ? date : undefined).level, t: null, rounds: c ? String(c.rounds) : '', daily: ticks(DAILY, e.daily?.[0]?.done) });
+    } else {
+      Object.assign(active, { walk: e.walk?.[0] ? String(e.walk[0].mins) : '', walkDone: !!e.walk?.[0], mob: ticks(MOBILITY, e.mobility?.[0]?.done), daily: ticks(DAILY, e.daily?.[0]?.done) });
     }
-    summary = null; saveDraft(); renderTrain(true); renderWeek(); showTab('train');
+    summary = null; saveDraft(); stopRest(); renderTrain(true); renderWeek(); showTab('train');
   }
-  // Grey placeholders: last time's weight (or the next step once earned) and last time's reps.
-  function hints(l) {
-    const sg = suggest(l, active?.edit ? active.date : undefined);
-    return { sg, kg: sg.kg, reps: (i) => sg.last?.sets[i]?.reps ?? null };
+  // Grey placeholders: last time's reps, when today's rung is the same as last time's.
+  function hints(slot) {
+    const sg = suggest(slot, active?.edit ? active.date : undefined), r = RUNG[active.rung[slot.id]];
+    const lastAt = sg.last && topRung(sg.last.sets).id === r.id ? atTop(sg.last.sets) : [];
+    return { sg, r, reps: (i) => lastAt[i]?.reps ?? null };
   }
   function workoutHtml() {
     const s = SESSION[active.sid];
     const clash = !active.edit && logs.some((l) => l.id === `${active.date}_${active.sid}`);
+    const body = s.kind === 'ladder' ? ladderHtml(s) : s.kind === 'circuit' ? circuitHtml(s) : easyHtml(s);
     return `<div class="wo-bar c-${s.id}"><h2>${esc(s.name)} <span class="clock" id="wo-clock">${active.started ? clock((Date.now() - active.started) / 1000) : 'Editing'}</span></h2>
         <button class="btn primary" type="button" data-finish>${active.edit ? 'Save' : 'Finish'}</button>
         <div class="bar"><span id="wo-bar"></span></div><p class="count" id="wo-count"></p></div>
       <div class="wo-meta"><label>Date <input type="date" id="wo-date" value="${esc(active.date)}" max="${todayKey()}"></label>
         <button class="link danger" type="button" data-discard>${active.edit ? 'Cancel' : 'Discard'}</button></div>
-      ${clash ? '<p class="banner c-legs small">Already logged on this date. Saving replaces it.</p>' : ''}
-      ${warmupHtml(s, false)}
-      ${s.lifts.map((slot, n) => {
-        // `slot` is the planned lift (its id keys the sets); `l` is what's being done in it, the plan or a swap.
-        const l = slotLift(slot), h = hints(l), rows = active.sets[slot.id], g = goalFor(l);
-        const taken = new Set(Object.entries(active.swap || {}).filter(([k]) => k !== slot.id).map(([, v]) => v));
-        return `<section class="card ex c-${s.id}" id="ex-${slot.id}" data-ex="${slot.id}">
-          <div class="ex-head"><h3><span class="n">${n + 1}</span>${esc(l.name)}${l.main ? '<span class="main-tag">Main</span>' : ''}</h3><span class="rx">${l.sets} × ${l.lo}–${l.hi}</span></div>
-          ${l.alt ? `<p class="small muted">Instead of ${esc(slot.name)} · logged on its own</p>` : ''}
-          <p class="note${h.sg.up ? ' up' : ''}">${esc(h.sg.note)}${g ? ` <span class="muted">Goal ${esc(g.text)}.</span>` : ''}</p>
-          <div class="ex-tools"><details class="cuebox" data-keep="cue-${slot.id}"><summary>How to do it</summary><p>${esc(l.cue)}</p></details>
-          ${ALTS[slot.id] ? `<details class="cuebox swapbox" data-keep="swap-${slot.id}"><summary>Swap</summary><div class="swaps">${[slot.id, ...ALTS[slot.id]].map((id) => {
-            const x = LIFTS[id];
-            return `<button type="button" class="swap-btn" data-swap="${slot.id}:${id}" aria-pressed="${id === l.id}"${taken.has(id) ? ' disabled' : ''}><b>${esc(x.name)}</b><span>${id === slot.id ? 'In the plan' : esc(x.tag)}${taken.has(id) ? ' · in use' : ''}</span></button>`;
-          }).join('')}</div></details>` : ''}</div>
-          <div class="sets" role="group" aria-label="${esc(l.name)} sets">
-            <div class="set head" aria-hidden="true"><span>Set</span><span>Last</span><span>${l.assist ? 'Assist' : 'kg'}</span><span>Reps</span><span>Done</span></div>
-            ${rows.map((r, i) => {
-              const prev = h.sg.last?.sets[i];
-              return `<div class="set${r.done ? ' done' : ''}" data-row="${slot.id}:${i}"><span class="sn">${i + 1}</span>
-                <span class="prev">${prev ? `${fmt(prev.kg)} × ${prev.reps}` : '—'}</span>
-                <input data-lift="${slot.id}" data-i="${i}" data-f="kg" inputmode="decimal" enterkeyhint="next" autocomplete="off" aria-label="Set ${i + 1} ${l.assist ? 'assistance ' : ''}kg" placeholder="${h.kg == null ? 'kg' : fmt(h.kg)}" value="${esc(r.kg)}">
-                <input data-lift="${slot.id}" data-i="${i}" data-f="reps" inputmode="numeric" enterkeyhint="done" autocomplete="off" aria-label="Set ${i + 1} reps" placeholder="${h.reps(i) ?? `${l.lo}–${l.hi}`}" value="${esc(r.reps)}">
-                <button class="tick" type="button" data-tick="${slot.id}:${i}" aria-pressed="${r.done}" aria-label="Set ${i + 1} done">${TICK}</button></div>`;
-            }).join('')}
-          </div></section>`;
-      }).join('')}
-      <div class="wo-foot c-${s.id}"><p class="finisher"><b>Then</b> ${esc(s.finisher)}</p>
-        <button class="btn primary big" type="button" data-finish>${active.edit ? 'Save changes' : 'Finish workout'}</button>
+      ${clash ? '<p class="banner c-strength small">Already logged on this date. Saving replaces it.</p>' : ''}
+      ${s.warmup ? warmupHtml(s, false) : ''}
+      ${body}
+      <div class="wo-foot c-${s.id}"><p class="finisher">${esc(s.after)}</p>
+        <button class="btn primary big" type="button" data-finish>${active.edit ? 'Save changes' : 'Finish'}</button>
         <p class="msg" role="status" id="wo-msg"></p></div>`;
+  }
+  function ladderHtml(s) {
+    return GROUPS.map((g) => `<section class="card ex c-${s.id}" id="grp-${g.id}">
+      <div class="ex-head"><h3><span class="n">${g.id}</span>${esc(g.name)}</h3><span class="rx">3 rounds</span></div>
+      <p class="small muted">One set of each in turn. ${SWITCH} s to switch, ${ROUND_REST} s rest after each round.</p>
+      ${g.slots.map((slot, k) => moveHtml(slot, `${g.id}${k + 1}`)).join('')}
+    </section>`).join('');
+  }
+  function moveHtml(slot, code) {
+    const h = hints(slot), r = h.r, rows = active.sets[slot.id], unit = r.unit === 's' ? 'Secs' : 'Reps';
+    // Picked a rung other than the suggested one: say so, rather than show the suggestion's note.
+    const own = r.id !== h.sg.rung, sgR = RUNG[h.sg.rung];
+    const note = own ? `${r.idx > sgR.idx ? 'Harder' : 'Easier'} than the suggested rung (${sgR.name.toLowerCase()}). Aim for ${slot.sets} × ${r.lo}–${r.hi}${unitOf(r)}.` : h.sg.note;
+    return `<div class="move" id="ex-${slot.id}">
+      <div class="move-head"><p class="eyebrow">${code} · ${esc(slot.name)}</p><span class="rx">${slot.sets} × ${r.lo}–${r.hi}${unitOf(r)}</span></div>
+      <label class="rung-pick"><span class="sr">${esc(slot.name)} rung</span><select data-rung="${slot.id}">${slot.rungs.map((x) =>
+        `<option value="${x.id}"${x.id === r.id ? ' selected' : ''}>${x.idx + 1}. ${esc(x.name)}${h.sg.up && x.id === h.sg.rung ? ' ▲' : ''}</option>`).join('')}</select></label>
+      ${r.each ? '<p class="small muted">Each side: log the reps for one side.</p>' : ''}
+      <p class="note${h.sg.up && !own ? ' up' : ''}">${esc(note)}</p>
+      <div class="ex-tools"><details class="cuebox" data-keep="cue-${slot.id}"><summary>How to do it</summary><p>${esc(r.cue)}</p></details>
+        ${r.unit === 's' ? `<button class="link" type="button" data-hold="${slot.id}">Time the hold</button>` : ''}</div>
+      <div class="sets" role="group" aria-label="${esc(r.name)} sets">
+        <div class="set head" aria-hidden="true"><span>Set</span><span>Last</span><span>${unit}</span><span>Done</span></div>
+        ${rows.map((row, i) => {
+          const prev = h.sg.last?.sets[i];
+          const prevText = !prev ? '—' : prev.rung === r.id ? `${prev.reps}${unitOf(r)}` : `Rung ${RUNG[prev.rung].idx + 1} × ${prev.reps}${unitOf(RUNG[prev.rung])}`;
+          return `<div class="set${row.done ? ' done' : ''}" data-row="${slot.id}:${i}"><span class="sn">${i + 1}</span><span class="prev">${esc(prevText)}</span>
+            <input data-lift="${slot.id}" data-i="${i}" data-f="reps" inputmode="numeric" enterkeyhint="done" autocomplete="off" aria-label="Set ${i + 1} ${unit.toLowerCase()}" placeholder="${h.reps(i) ?? `${r.lo}–${r.hi}`}" value="${esc(row.reps)}">
+            <button class="tick" type="button" data-tick="${slot.id}:${i}" aria-pressed="${row.done}" aria-label="Set ${i + 1} done">${TICK}</button></div>`;
+        }).join('')}
+      </div></div>`;
+  }
+  const checkHtml = (key, items, state) => items.map((x, i) => `<button type="button" class="check" data-check="${key}:${i}" aria-pressed="${!!state[i]}"><span class="box">${TICK}</span><span>${esc(x)}</span></button>`).join('');
+  function circuitHtml(s) {
+    const p = phase(active), sg = circuitNext(active.edit ? active.date : undefined);
+    const levelPick = `<label class="rung-pick"><span class="sr">Level</span><select data-level${p.state === 'run' || p.state === 'paused' ? ' disabled' : ''}>${CIRCUIT.levels.map((_, i) =>
+      `<option value="${i + 1}"${i + 1 === active.level ? ' selected' : ''}>Level ${i + 1} · ${esc(levelText(i + 1))}${sg.up && sg.level === i + 1 ? ' ▲' : ''}</option>`).join('')}</select></label>`;
+    let timer = '';
+    if (!active.edit) {
+      if (p.state === 'ready') timer = `<section class="card timer c-${s.id}"><p class="ct-phase">Ready</p><p class="ct-time">${clock(p.total)}</p>
+        <p class="small muted">The timer calls each move and beeps at every change. Prop the phone where you can see it.</p>
+        <button class="btn primary big" type="button" data-ct="start">Start the timer</button></section>`;
+      else if (p.state === 'done') timer = `<section class="card timer c-${s.id}"><div class="big-tick">${TICK}</div><p class="ct-phase">Circuit done</p><h2>${roundsDone(p)} rounds</h2>
+        <button class="link" type="button" data-ct="reset">Run it again</button></section>`;
+      else timer = `<section class="card timer c-${s.id}${p.work ? '' : ' is-rest'}" aria-live="off"><p class="ct-phase" id="ct-phase"></p><p class="ct-time" id="ct-time"></p>
+        <h2 id="ct-move"></h2><p class="small muted" id="ct-cue"></p><p class="small" id="ct-next"></p><p class="small muted" id="ct-round"></p>
+        <div class="bar"><span id="ct-bar"></span></div>
+        <div class="row" style="justify-content:center"><button class="btn" type="button" data-ct="${p.state === 'paused' ? 'resume' : 'pause'}">${p.state === 'paused' ? 'Resume' : 'Pause'}</button><button class="btn" type="button" data-ct="skip">Skip</button></div>
+        <button class="link danger" type="button" data-ct="reset">Start again</button></section>`;
+    }
+    return `${timer}
+      <section class="card stack c-${s.id}"><p class="eyebrow">The circuit</p>${levelPick}<p class="note${sg.up ? ' up' : ''}">${esc(sg.note)}</p>
+        <ol class="ex-list">${CIRCUIT.moves.map((m, i) => `<li class="ex-item${p.state !== 'ready' && p.state !== 'done' && p.move === i ? ' now' : ''}"><span class="name">${esc(moveName(m))}</span><span class="rx"></span><span class="cue">${esc(m.cue)}</span></li>`).join('')}</ol>
+        <div class="walk-row"><label for="ct-rounds">Rounds done</label><input id="ct-rounds" data-c="rounds" inputmode="numeric" autocomplete="off" placeholder="${active.t ? roundsDone(p) : CIRCUIT.levels[active.level - 1].rounds}" value="${esc(active.rounds)}"></div>
+        <p class="small muted">${active.t ? 'Filled in from the timer. Type a number to change it.' : 'Use the timer, or type the rounds you did.'}</p></section>
+      <section class="card stack c-${s.id}" style="gap:0"><p class="eyebrow" style="margin-bottom:4px">Daily 5 minutes</p>${checkHtml('daily', DAILY, active.daily)}</section>`;
+  }
+  function easyHtml(s) {
+    return `<section class="card stack c-${s.id}"><p class="eyebrow">Walk</p><p class="small muted">Brisk: you can talk but not sing.</p>
+        <div class="set walk${active.walkDone ? ' done' : ''}" data-row="walk"><span></span><span class="prev">Minutes</span><input data-c="walk" inputmode="numeric" autocomplete="off" aria-label="Walk minutes" placeholder="45" value="${esc(active.walk)}">
+          <button class="tick" type="button" data-walk aria-pressed="${!!active.walkDone}" aria-label="Walk done">${TICK}</button></div></section>
+      <section class="card stack c-${s.id}" style="gap:0"><p class="eyebrow" style="margin-bottom:4px">Mobility · 10 min</p>${checkHtml('mob', MOBILITY, active.mob)}</section>
+      <section class="card stack c-${s.id}" style="gap:0"><p class="eyebrow" style="margin-bottom:4px">Daily 5 minutes</p>${checkHtml('daily', DAILY, active.daily)}</section>`;
+  }
+  // The bar under the session's title: sets ticked, rounds run, or items done.
+  function progressOf() {
+    const s = SESSION[active.sid];
+    if (s.kind === 'ladder') { const rows = Object.values(active.sets).flat(); return [rows.filter((r) => r.done).length, rows.length, 'sets done']; }
+    if (s.kind === 'circuit') { const p = phase(active); return [p.done + active.daily.filter(Boolean).length, p.n + DAILY.length, `${roundsDone(p)} of ${p.L.rounds} rounds · daily ${active.daily.filter(Boolean).length} of ${DAILY.length}`]; }
+    const items = [!!active.walkDone || num(active.walk) > 0, ...active.mob, ...active.daily];
+    return [items.filter(Boolean).length, items.length, 'done'];
   }
   function updateCounts() {
     if (!active) return;
-    const rows = Object.values(active.sets).flat();
-    const done = rows.filter((r) => r.done).length;
-    const bar = $('wo-bar'), count = $('wo-count');
-    if (bar) bar.style.width = `${rows.length ? (done / rows.length) * 100 : 0}%`;
-    if (count) count.textContent = `${done} of ${rows.length} sets done`;
-    for (const [id, list] of Object.entries(active.sets)) $(`ex-${id}`)?.classList.toggle('complete', list.length > 0 && list.every((r) => r.done));
+    const [done, all, label] = progressOf(), bar = $('wo-bar'), count = $('wo-count');
+    if (bar) bar.style.width = `${all ? (done / all) * 100 : 0}%`;
+    if (count) count.textContent = SESSION[active.sid].kind === 'circuit' ? label : `${done} of ${all} ${label}`;
+    if (active.sets) for (const g of GROUPS) $(`grp-${g.id}`)?.classList.toggle('complete', g.slots.every((x) => active.sets[x.id].every((r) => r.done)));
   }
-  // What a set will save as: typed values first, then the grey placeholders.
-  const slotOf = (id) => SESSION[active.sid].lifts.find((x) => x.id === id);
-  function resolved(slot, i) {
-    const r = active.sets[slot.id][i], h = hints(slotLift(slot));
-    const kg = num(r.kg) ?? (h.kg != null ? h.kg : null);
-    const typedReps = num(r.reps);
-    const reps = typedReps != null ? Math.round(typedReps) : r.done ? h.reps(i) : null;
-    return { kg, reps };
+  // Strength runs round by round within each group: A1 set 1, A2 set 1, A1 set 2, …
+  function order() {
+    return GROUPS.flatMap((g) => {
+      const out = [], n = Math.max(...g.slots.map((s) => active.sets[s.id].length));
+      for (let i = 0; i < n; i++) for (const s of g.slots) if (active.sets[s.id][i]) out.push({ slot: s.id, i });
+      return out;
+    });
   }
-  function tick(liftId, i) {
-    const l = slotLift(slotOf(liftId)), r = active.sets[liftId][i];
-    const row = document.querySelector(`[data-row="${liftId}:${i}"]`);
+  function nextAfter(slotId, i) {
+    const o = order(), at = o.findIndex((x) => x.slot === slotId && x.i === i);
+    return [...o.slice(at + 1), ...o.slice(0, at)].find((x) => !active.sets[x.slot][x.i].done) || null;
+  }
+  const nudge = (inp) => { inp.classList.remove('need'); void inp.offsetWidth; inp.classList.add('need'); inp.focus(); };
+  function tick(slotId, i) {
+    const slot = SLOT[slotId], r = active.sets[slotId][i];
+    const row = document.querySelector(`[data-row="${slotId}:${i}"]`), inp = row.querySelector('[data-f="reps"]');
     if (r.done) { r.done = false; row.classList.remove('done'); row.querySelector('.tick').setAttribute('aria-pressed', 'false'); saveDraft(); updateCounts(); return; }
-    const h = hints(l), kgIn = row.querySelector('[data-f="kg"]'), repsIn = row.querySelector('[data-f="reps"]');
-    // Fill blanks from the grey numbers; if there's nothing to fill from, ask for it.
-    if (!r.kg && h.kg != null) { r.kg = fmt(h.kg); kgIn.value = r.kg; }
-    if (!r.reps && h.reps(i) != null) { r.reps = String(h.reps(i)); repsIn.value = r.reps; }
-    const missing = num(r.kg) == null ? kgIn : !(num(r.reps) > 0) ? repsIn : null;
-    if (missing) { missing.classList.remove('need'); void missing.offsetWidth; missing.classList.add('need'); missing.focus(); return; }
+    const h = hints(slot);
+    // Fill a blank from the grey number; if there's nothing to fill from, ask for it.
+    if (!r.reps && h.reps(i) != null) { r.reps = String(h.reps(i)); inp.value = r.reps; }
+    if (!(num(r.reps) > 0)) { nudge(inp); return; }
     r.done = true; row.classList.add('done'); row.querySelector('.tick').setAttribute('aria-pressed', 'true');
     navigator.vibrate?.(15);
     document.activeElement?.blur?.();
     saveDraft(); updateCounts();
-    const rows = Object.values(active.sets).flat();
-    if (rows.every((x) => x.done)) { stopRest(); document.querySelector('.wo-foot')?.scrollIntoView({ block: 'center' }); return; }
-    startRest(restFor(l), nextUp(liftId, i));
-    // Last set of this exercise: bring the next one into view.
-    if (active.sets[liftId].every((x) => x.done)) {
-      const ids = SESSION[active.sid].lifts.map((x) => x.id), next = ids[ids.indexOf(liftId) + 1];
-      if (next) $(`ex-${next}`)?.scrollIntoView({ block: 'start' });
-    }
+    const next = nextAfter(slotId, i);
+    if (!next) { stopRest(); document.querySelector('.wo-foot')?.scrollIntoView({ block: 'center' }); return; }
+    const switching = SLOT[next.slot].group === slot.group && next.i === i;
+    startRest(switching ? SWITCH : ROUND_REST, `${RUNG[active.rung[next.slot]].name}, set ${next.i + 1}`, undefined, switching ? 'Switch to' : 'Up next');
+    // A group finished: bring the next one into view.
+    if (SLOT[next.slot].group !== slot.group) $(`grp-${SLOT[next.slot].group}`)?.scrollIntoView({ block: 'start' });
   }
-  // "Next: Leg press, set 1" for the rest bar.
-  function nextUp(liftId, i) {
-    const lifts = SESSION[active.sid].lifts;
-    const order = lifts.flatMap((l) => active.sets[l.id].map((r, j) => ({ l, j, r })));
-    const at = order.findIndex((x) => x.l.id === liftId && x.j === i);
-    const n = [...order.slice(at + 1), ...order.slice(0, at)].find((x) => !x.r.done);
-    return n ? `${slotLift(n.l).name}, set ${n.j + 1}` : '';
+  // A hold timed by the app: 5 s to get into position, then the target, then the set is ticked.
+  function timeHold(slotId) {
+    const rows = active.sets[slotId], i = rows.findIndex((r) => !r.done);
+    if (i < 0) return;
+    const h = hints(SLOT[slotId]), secs = num(rows[i].reps) || h.reps(i) || h.r.lo;
+    startTimer({ secs: 5, label: 'Get ready', what: `${h.r.name}, ${secs} s`, onDone: () => startTimer({ secs, label: 'Hold', what: `${h.r.name}, set ${i + 1}`, onDone: () => {
+      if (!active?.sets?.[slotId]?.[i] || active.sets[slotId][i].done) return;
+      active.sets[slotId][i].reps = String(secs);
+      const inp = document.querySelector(`[data-lift="${slotId}"][data-i="${i}"]`); if (inp) inp.value = String(secs);
+      tick(slotId, i);
+    } }) });
   }
   function renderTrain(force) {
-    // A workout redraws when new data arrives (its grey hints come from the log), but never while someone is typing in it.
-    if (active && !force && document.activeElement?.dataset?.f) { renderWeek(); return; }
+    // A session redraws when new data arrives (its grey hints come from the log), but never while someone is typing in it.
+    if (active && !force && (document.activeElement?.dataset?.f || document.activeElement?.dataset?.c)) { renderWeek(); return; }
     const el = $('train');
     $('tab-live').hidden = !active || !!active.edit;
     if (active && !active.edit) keepAwake(); else letSleep();
     if (summary) el.innerHTML = summaryHtml();
     else if (active) {
       const opened = [...el.querySelectorAll('details[open][data-keep]')].map((d) => d.dataset.keep);
-      el.innerHTML = workoutHtml(); updateCounts();
+      el.innerHTML = workoutHtml(); updateCounts(); updateTimer(true);
       for (const k of opened) el.querySelector(`details[data-keep="${k}"]`)?.setAttribute('open', '');
     }
     else el.innerHTML = previewHtml(SESSION[picked || defaultSession()]);
     renderWeek();
   }
-  // Keep the screen on during a workout, where the browser allows it. The browser drops the lock when the
+  // Keep the screen on during a session, where the browser allows it. The browser drops the lock when the
   // page is hidden, so it's asked for again when the page comes back.
   let wake = null;
   async function keepAwake() {
@@ -861,16 +982,66 @@ button.day { cursor: pointer; }
   document.addEventListener('visibilitychange', () => { if (!document.hidden && active && !active.edit) keepAwake(); });
   setInterval(() => { const c = $('wo-clock'); if (c && active?.started) c.textContent = clock((Date.now() - active.started) / 1000); }, 1000);
 
+  // ---- sounds ----
+  let audioCtx = null;
+  const unlockAudio = () => { try { audioCtx ??= new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume(); } catch {} };   // needs a tap first
+  function beep(freq = 880, secs = 0.25, at = 0) {
+    try {
+      const a = audioCtx, o = a.createOscillator(), g = a.createGain(), t = a.currentTime + at;
+      o.frequency.value = freq; g.gain.setValueAtTime(0.3, t); g.gain.exponentialRampToValueAtTime(0.001, t + secs);
+      o.connect(g).connect(a.destination); o.start(t); o.stop(t + secs);
+    } catch {}
+  }
+
+  // ---- circuit timer ----
+  // Redraws the timer card four times a second and beeps when a move starts (two high), a rest starts (one low),
+  // and on the last three seconds of each rest.
+  let lastPhase = '', lastSec = -1;
+  function updateTimer(silent) {
+    if (!active || SESSION[active.sid].kind !== 'circuit' || !active.t || active.edit) return;
+    const p = phase(active);
+    if (p.state === 'done') { if (lastPhase !== 'done') { lastPhase = 'done'; if (!silent) { beep(660, 0.3); beep(880, 0.3, 0.3); beep(1100, 0.6, 0.6); navigator.vibrate?.([300, 100, 300]); renderTrain(true); } } return; }
+    const key = `${p.i}:${p.work}`, sec = Math.ceil(p.left);
+    if (key !== lastPhase && !silent && lastPhase && p.state === 'run') {
+      if (p.work) { beep(1000, 0.18); beep(1000, 0.18, 0.25); navigator.vibrate?.([120, 80, 120]); } else { beep(520, 0.4); navigator.vibrate?.(200); }
+    } else if (!p.work && p.state === 'run' && sec !== lastSec && sec <= 3 && sec >= 1 && !silent) beep(760, 0.1);
+    lastPhase = key; lastSec = sec;
+    const card = document.querySelector('.timer');
+    if (!card || !$('ct-time')) return;
+    const m = CIRCUIT.moves[p.move], next = CIRCUIT.moves[(p.move + 1) % CIRCUIT.moves.length], lastOne = p.i === p.n - 1;
+    card.classList.toggle('is-rest', !p.work);
+    $('ct-phase').textContent = p.state === 'paused' ? 'Paused' : p.lead ? 'Get ready' : p.work ? 'Work' : 'Rest';
+    $('ct-time').textContent = String(sec);
+    const up = p.lead ? m : next;
+    $('ct-move').textContent = p.work ? moveName(m) : `Next: ${moveName(up)}`;
+    $('ct-cue').textContent = p.work ? m.cue : up.cue;
+    $('ct-next').textContent = p.work ? (lastOne ? 'Last move' : `Then: ${moveName(next)}`) : '';
+    $('ct-round').textContent = `Round ${p.round} of ${p.L.rounds} · move ${p.move + 1} of ${CIRCUIT.moves.length} · ${clock(p.total - p.t)} left`;
+    $('ct-bar').style.width = `${(p.t / p.total) * 100}%`;
+    document.querySelectorAll('.timer ~ .card .ex-item').forEach((li, j) => li.classList.toggle('now', j === p.move));
+    updateCounts();
+  }
+  setInterval(() => updateTimer(false), 250);
+  function circuitControl(what) {
+    const p = phase(active), now = Date.now();
+    if (what === 'start') { unlockAudio(); active.t = { start: now + 3000, paused: null }; lastPhase = ''; beep(760, 0.1); }   // 3 s to get going
+    else if (what === 'pause' && active.t) active.t.paused = now;
+    else if (what === 'resume' && active.t?.paused != null) { unlockAudio(); active.t.start += now - active.t.paused; active.t.paused = null; }
+    else if (what === 'skip' && p.left) active.t.start -= p.left * 1000;
+    else if (what === 'reset') { active.t = null; active.rounds = ''; lastPhase = ''; }
+    saveDraft(); renderTrain(true);
+  }
+
   async function finish() {
     const s = SESSION[active.sid], msg = $('wo-msg'), date = active.date;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { msg.className = 'msg err'; msg.textContent = 'Pick the date you trained.'; return; }
-    const entries = {};
-    for (const l of s.lifts) {
-      const sets = active.sets[l.id].map((_, i) => resolved(l, i)).filter((x) => x.kg != null && x.reps > 0).map((x) => ({ kg: x.kg, reps: x.reps }));
-      if (sets.length) entries[slotLift(l).id] = sets;   // a swap logs under its own name
+    const entries = entriesOf();
+    if (!Object.keys(entries).length) {
+      msg.className = 'msg err';
+      msg.textContent = s.kind === 'ladder' ? 'Nothing to save yet. Tick a set, or type the reps you did.' : s.kind === 'circuit' ? 'Nothing to save yet. Run the timer, or type the rounds you did.' : 'Nothing to save yet. Tick the walk or an item.';
+      return;
     }
-    if (!Object.keys(entries).length) { msg.className = 'msg err'; msg.textContent = 'Nothing to save yet. Tick a set, or type the reps you did.'; return; }
-    if (!store) { msg.className = 'msg err'; msg.textContent = 'This browser can’t save (a private window?). Sign in on the You tab, then tap Finish again. Your sets stay here.'; return; }
+    if (!store) { msg.className = 'msg err'; msg.textContent = 'This browser can’t save (a private window?). Sign in on the You tab, then tap Finish again. Your session stays here.'; return; }
     document.querySelectorAll('[data-finish]').forEach((b) => { b.disabled = true; });
     msg.className = 'msg'; msg.textContent = 'Saving…';
     const row = { id: `${date}_${s.id}`, date, session: s.id, entries, savedAt: Date.now() };
@@ -878,12 +1049,12 @@ button.day { cursor: pointer; }
     try {
       await store.set([row]);
     } catch (e) {
-      // No signal at the gym: keep it on this phone and upload it later.
+      // No signal: keep it on this phone and upload it later.
       queued = store === cloud && queue(row);
       if (!queued) {
         document.querySelectorAll('[data-finish]').forEach((b) => { b.disabled = false; });
         msg.className = 'msg err';
-        msg.textContent = store === cloud ? 'Couldn’t save. No signal? Your numbers are still here: tap Finish again.'
+        msg.textContent = store === cloud ? 'Couldn’t save. No signal? Your session is still here: tap Finish again.'
           : 'Couldn’t save. This browser’s storage may be full or blocked. Export a backup, then try again.';
         return;
       }
@@ -897,195 +1068,260 @@ button.day { cursor: pointer; }
     const mins = active.started ? Math.round((Date.now() - active.started) / 60000) : null;
     active = null; saveDraft(); stopRest();
     await reload();
-    // New bests: lifts whose session just saved beats every session before it.
-    const bests = Object.keys(entries).filter((id) => { const h = history(id); return h.at(-1)?.date === date && verdict(h, LIFTS[id]).cls === 'up'; })
-      .map((id) => ({ name: LIFTS[id].name, text: setsText(entries[id]) }));
-    summary = { sid: s.id, date, sets: setCount(entries), volume: volume(entries), mins, bests, queued };
+    // New bests: ladders whose session just saved beats every session before it.
+    const bests = s.kind !== 'ladder' ? [] : SLOTS.filter((x) => entries[x.id]).filter((x) => { const h = ladderHist(x.id); return h.at(-1)?.date === date && verdict(h).cls === 'up'; })
+      .map((x) => ({ name: x.name, text: setsText(entries[x.id]) }));
+    summary = { sid: s.id, date, entries, mins, bests, queued };
     picked = s.id;
     renderTrain(true); window.scrollTo({ top: 0, behavior: 'instant' });
   }
+  // What the session saves: typed values first, then the grey placeholders on ticked sets.
+  function entriesOf() {
+    const s = SESSION[active.sid], e = {};
+    const count = (list) => list.filter(Boolean).length;
+    if (s.kind === 'ladder') {
+      for (const slot of SLOTS) {
+        const rung = active.rung[slot.id], h = hints(slot);
+        const sets = active.sets[slot.id].map((r, i) => { const typed = num(r.reps); return typed != null ? Math.round(typed) : r.done ? h.reps(i) : null; })
+          .filter((reps) => reps > 0).map((reps) => ({ rung, reps }));
+        if (sets.length) e[slot.id] = sets;
+      }
+    } else if (s.kind === 'circuit') {
+      const rounds = num(active.rounds) ?? (active.t ? roundsDone(phase(active)) : null);
+      if (rounds > 0) e.circuit = [{ level: active.level, rounds: Math.round(rounds) }];
+      if (count(active.daily)) e.daily = [{ done: count(active.daily), of: DAILY.length }];
+    } else {
+      const w = num(active.walk) ?? (active.walkDone ? 45 : null);
+      if (w > 0) e.walk = [{ mins: Math.round(w) }];
+      if (count(active.mob)) e.mobility = [{ done: count(active.mob), of: MOBILITY.length }];
+      if (count(active.daily)) e.daily = [{ done: count(active.daily), of: DAILY.length }];
+    }
+    return e;
+  }
+  // Anything typed or ticked, so Discard asks first.
+  function dirty() {
+    if (!active || active.edit) return false;
+    if (active.sets) return Object.values(active.sets).flat().some((r) => r.done || r.reps);
+    return !!(active.t || active.rounds || active.walk || active.walkDone || active.mob?.some(Boolean) || active.daily?.some(Boolean));
+  }
   function summaryHtml() {
-    const s = SESSION[summary.sid];
+    const s = SESSION[summary.sid], e = summary.entries;
     const where = summary.queued ? 'Saved on this phone. It uploads when you have signal.' : store === cloud ? 'Saved online.' : 'Saved in this browser.';
+    const tile = (n, l) => `<div class="tile"><span class="num">${esc(n)}</span><span class="lbl">${esc(l)}</span></div>`;
+    const mins = summary.mins != null ? summary.mins : '—';
+    const tiles = s.kind === 'ladder' ? tile(setCount(e), 'sets') + tile(SLOTS.filter((x) => e[x.id]).length, 'moves') + tile(mins, 'minutes')
+      : s.kind === 'circuit' ? tile(e.circuit?.[0]?.rounds ?? 0, 'rounds') + tile(e.circuit?.[0]?.level ?? '—', 'level') + tile(mins, 'minutes')
+      : tile(e.walk?.[0]?.mins ?? 0, 'min walk') + tile(`${e.mobility?.[0]?.done ?? 0}/${MOBILITY.length}`, 'mobility') + tile(`${e.daily?.[0]?.done ?? 0}/${DAILY.length}`, 'daily 5');
     return `<article class="card summary c-${s.id}"><div class="big-tick">${TICK}</div>
       <div class="stack" style="gap:4px"><p class="eyebrow">${esc(longDate(summary.date))}</p><h2>${esc(s.name)} done</h2><p class="small muted">${esc(where)}</p></div>
-      <div class="tiles"><div class="tile"><span class="num">${summary.sets}</span><span class="lbl">sets</span></div>
-        <div class="tile"><span class="num">${kgText(summary.volume)}</span><span class="lbl">kg lifted</span></div>
-        <div class="tile"><span class="num">${summary.mins != null ? summary.mins : '—'}</span><span class="lbl">minutes</span></div></div>
-      ${summary.bests.length ? `<div class="stack" style="width:100%;gap:6px"><p class="eyebrow" style="text-align:left">▲ Stronger than ever</p><ul class="bests">${summary.bests.map((b) => `<li><span>${esc(b.name)}</span><b>${esc(b.text)}</b></li>`).join('')}</ul></div>` : ''}
-      <p class="small muted">${esc(s.finisher)}</p>
+      <div class="tiles">${tiles}</div>
+      ${summary.bests.length ? `<div class="stack" style="width:100%;gap:6px"><p class="eyebrow" style="text-align:left">▲ Best yet</p><ul class="bests">${summary.bests.map((b) => `<li><span>${esc(b.name)}</span><b>${esc(b.text)}</b></li>`).join('')}</ul></div>` : ''}
+      <p class="small muted">${esc(s.after)}</p>
       <button class="btn primary big" type="button" data-done-summary>Done</button></article>`;
   }
 
   // ---- progress ----
-  // Up always means stronger: an assisted lift plots its least assistance with the axis flipped.
-  const bestKg = (sets, assist) => (assist ? Math.min(...sets.map((s) => s.kg)) : topKg(sets));
-  function chart(h, sid, assist) {
-    const W = 300, H = 84, L = 8, R = 44, T = 10, B = 18;
-    const ys = h.map((x) => bestKg(x.sets, assist));
+  // A line chart of one number per session. pts: [{ date, y, tip }]. Up is always better.
+  function chart(pts0, sid, endText, aria) {
+    const W = 300, H = 84, L = 8, R = 50, T = 10, B = 18;
+    const ys = pts0.map((p) => p.y);
     let lo = Math.min(...ys), hi = Math.max(...ys);
-    if (hi - lo < 5) { const m = (hi + lo) / 2; lo = m - 2.5; hi = m + 2.5; }
-    const x = (i) => L + (h.length === 1 ? 0 : (i / (h.length - 1)) * (W - L - R));
-    const y = (v) => T + (assist ? (v - lo) / (hi - lo) : 1 - (v - lo) / (hi - lo)) * (H - T - B);
-    const pts = h.map((_, i) => [x(i), y(ys[i])]);
+    if (hi - lo < 1) { const m = (hi + lo) / 2; lo = m - 0.5; hi = m + 0.5; }
+    const x = (i) => L + (pts0.length === 1 ? 0 : (i / (pts0.length - 1)) * (W - L - R));
+    const y = (v) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+    const pts = pts0.map((p, i) => [x(i), y(p.y)]);
     const line = pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join('');
     const area = `${line}L${pts.at(-1)[0].toFixed(1)},${H - B}L${pts[0][0].toFixed(1)},${H - B}Z`;
     const end = pts.at(-1);
-    return `<div class="chart c-${sid}" data-chart='${esc(JSON.stringify(h.map((d, i) => ({ x: pts[i][0], y: pts[i][1], t: `${dateLabel(d.date)} · ${setsText(d.sets)}` }))))}'>
-      <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${assist ? 'Least assistance' : 'Heaviest set'} per session, ${fmt(ys[0])} kg to ${fmt(ys.at(-1))} kg">
+    return `<div class="chart c-${sid}" data-chart='${esc(JSON.stringify(pts0.map((d, i) => ({ x: pts[i][0], y: pts[i][1], t: `${dateLabel(d.date)} · ${d.tip}` }))))}'>
+      <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(aria)}">
         <line x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}" stroke="var(--line)" stroke-width="1"/>
         <path d="${area}" fill="var(--c)" fill-opacity="0.12" stroke="none"/>
         <path d="${line}" fill="none" stroke="var(--c)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
         ${pts.slice(0, -1).map((p) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.5" fill="var(--c)"/>`).join('')}
         <circle cx="${end[0].toFixed(1)}" cy="${end[1].toFixed(1)}" r="4.5" fill="var(--c)" stroke="var(--surface)" stroke-width="2"/>
-        <text x="${(end[0] + 8).toFixed(1)}" y="${(end[1] + 5).toFixed(1)}" fill="var(--fg)" font-size="14" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="600">${fmt(ys.at(-1))} kg</text>
-        <text x="${L}" y="${H - 3}" fill="var(--muted)" font-size="11" font-family="Atkinson Hyperlegible, system-ui, sans-serif">${esc(dateLabel(h[0].date))}</text>
-        <text x="${W - R}" y="${H - 3}" fill="var(--muted)" font-size="11" text-anchor="end" font-family="Atkinson Hyperlegible, system-ui, sans-serif">${esc(dateLabel(h.at(-1).date))}</text>
+        <text x="${(end[0] + 8).toFixed(1)}" y="${(end[1] + 5).toFixed(1)}" fill="var(--fg)" font-size="14" font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="600">${esc(endText)}</text>
+        <text x="${L}" y="${H - 3}" fill="var(--muted)" font-size="11" font-family="Atkinson Hyperlegible, system-ui, sans-serif">${esc(dateLabel(pts0[0].date))}</text>
+        <text x="${W - R}" y="${H - 3}" fill="var(--muted)" font-size="11" text-anchor="end" font-family="Atkinson Hyperlegible, system-ui, sans-serif">${esc(dateLabel(pts0.at(-1).date))}</text>
         <line class="cross" x1="0" x2="0" y1="${T}" y2="${H - B}" stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3" visibility="hidden"/>
       </svg><div class="tip" hidden></div></div>`;
   }
-  function renderOverview() {
-    const all = logs.filter((l) => SESSION[l.session]);
-    if (!all.length) { $('overview').innerHTML = ''; return; }
-    const today = todayKey(), ws = weekStart(today);
-    const week = all.filter((l) => l.date >= ws && l.date <= today).length;
-    let up = 0, stall = 0;
-    for (const l of Object.values(LIFTS)) { const h = history(l.id); const v = h.length ? verdict(h, l).cls : ''; if (v === 'up') up++; if (v === 'stall') stall++; }
-    // Full weeks in a row: every planned session done, counting back from last week (plus this one once it's full).
-    let streak = week >= PLAN.length ? 1 : 0;
-    for (let w = shift(ws, -7); all.filter((l) => l.date >= w && l.date < shift(w, 7)).length >= PLAN.length; w = shift(w, -7)) streak++;
-    $('overview').innerHTML = `<div class="tiles">
-      <div class="tile card"><span class="num">${week}/${PLAN.length}</span><span class="lbl">this week</span></div>
-      <div class="tile card"><span class="num">${streak}</span><span class="lbl">week streak</span></div>
-      <div class="tile card"><span class="num">${all.length}</span><span class="lbl">sessions logged</span></div></div>
-      ${up || stall ? `<p class="small muted" style="margin-top:8px"><span class="up-tag">▲ ${plural(up, 'lift')} stronger</span>${stall ? ` · <span style="color:var(--red);font-weight:700">■ ${stall} stalled</span>` : ''} at their latest session.</p>` : ''}
-      <p class="small muted" style="margin-top:4px"><b style="color:var(--fg)">Goals reached: ${goalLifts().filter((l) => goalShare(l) >= 1).length} of ${goalLifts().length}</b>, the level of a fit, athletic 78 kg man.</p>`;
+  // Weeks in a row with all three strength sessions, counting back from last week (plus this one once it has three).
+  function streak() {
+    const ws = weekStart(), strength = logs.filter((l) => l.session === 'strength');
+    const inWeek = (w) => strength.filter((l) => l.date >= w && l.date < shift(w, 7)).length;
+    let n = inWeek(ws) >= 3 ? 1 : 0;
+    for (let w = shift(ws, -7); inWeek(w) >= 3; w = shift(w, -7)) n++;
+    return n;
   }
-  let progFilter = 'all';
+  function renderOverview() {
+    const home = logs.filter(isHome);
+    if (!home.length) { $('overview').innerHTML = ''; return; }
+    const today = todayKey(), ws = weekStart(today), week = home.filter((l) => l.date >= ws && l.date <= today);
+    let up = 0, stall = 0;
+    for (const s of SLOTS) { const h = ladderHist(s.id); const v = h.length ? verdict(h).cls : ''; if (v === 'up') up++; if (v === 'stall') stall++; }
+    const reached = MILESTONES.filter((m) => milestoneShare(m) >= 1).length;
+    $('overview').innerHTML = `<div class="tiles">
+      <div class="tile card"><span class="num">${new Set(week.map((l) => l.date)).size}/7</span><span class="lbl">days this week</span></div>
+      <div class="tile card"><span class="num">${week.filter((l) => l.session === 'strength').length}/3</span><span class="lbl">strength</span></div>
+      <div class="tile card"><span class="num">${streak()}</span><span class="lbl">week streak</span></div></div>
+      ${up || stall ? `<p class="small muted" style="margin-top:8px"><span class="up-tag">▲ ${plural(up, 'move')} stronger</span>${stall ? ` · <span style="color:var(--red);font-weight:700">■ ${stall} stalled</span>` : ''} at their latest session.</p>` : ''}
+      <p class="small muted" style="margin-top:4px"><b style="color:var(--fg)">Milestones reached: ${reached} of ${MILESTONES.length}</b></p>`;
+  }
   function renderProgress() {
     renderOverview();
-    const any = logs.some((l) => SESSION[l.session]);
-    $('prog-foot').hidden = !any;
-    $('prog-chips').innerHTML = any ? [{ id: 'all', name: 'All' }, ...PLAN].map((s) => `<button type="button" class="chip-btn${s.id === 'all' ? '' : ` c-${s.id}`}" data-prog="${s.id}" aria-pressed="${progFilter === s.id}">${esc(s.name)}</button>`).join('') : '';
-    const shown = new Set();   // a swap shared by two lifts gets one card
-    const card = (l, sid) => {
-      const h = history(l.id);
-      if (!h.length || shown.has(l.id)) return '';
-      shown.add(l.id);
-      const v = verdict(h, l), g = goalFor(l), share = goalShare(l);
-      const diff = bestKg(h.at(-1).sets, l.assist) - bestKg(h[0].sets, l.assist);
-      return `<div class="card lift-card"><div class="lift-top"><span class="name">${esc(l.name)}</span><span class="chip ${v.cls}">${v.text}</span></div>
-        ${l.alt ? `<p class="small muted">Swap for ${esc(LIFTS[l.parent].name)}</p>` : ''}
-        <p class="lift-meta">Latest: <b>${esc(setsText(h.at(-1).sets))}</b>${l.assist ? ' assistance' : ''}${h.length > 1 ? ` · ${diff >= 0 ? '+' : '−'}${fmt(Math.abs(diff))} kg${l.assist ? ' assistance' : ''} since ${esc(dateLabel(h[0].date))} · ${h.length} sessions` : ''}</p>
-        ${h.length > 1 ? chart(h, sid, l.assist) : ''}
-        ${g ? `<div class="goal-row"><span>Goal <b>${esc(g.text)}</b></span><span>${share == null ? 'not started' : share >= 1 ? '<b class="up-tag">Reached</b>' : `${Math.round(share * 100)}%`}</span></div>
-          <div class="goal-bar" role="img" aria-label="${share == null ? 'Goal not started' : `${Math.round(share * 100)}% of the goal`}"><span style="width:${Math.round((share || 0) * 100)}%"></span></div>` : ''}</div>`;
-    };
-    const groups = PLAN.filter((s) => progFilter === 'all' || s.id === progFilter).map((s) => {
-      const cards = s.lifts.filter((l) => LIFTS[l.id].session === s.id || (ALTS[l.id] || []).some((a) => history(a).length))
-        .map((l) => (LIFTS[l.id].session === s.id ? card(l, s.id) : '') + (ALTS[l.id] || []).map((a) => card(LIFTS[a], s.id)).join('')).join('');
-      return cards ? `<div class="prog-group c-${s.id}"><h3>${esc(s.name)}</h3>${cards}</div>` : '';
+    const home = logs.filter(isHome), gym = logs.filter((l) => GYM[l.session]);
+    $('prog-foot').hidden = !home.length;
+    const milestones = `<div class="card stack c-strength"><p class="sec-title">Milestones</p>${MILESTONES.map((m) => {
+      const share = milestoneShare(m);
+      return `<div class="goal-row"><span>${esc(m.text)}</span><span>${share == null ? 'not started' : share >= 1 ? '<b class="up-tag">Reached</b>' : `${Math.round(share * 100)}%`}</span></div>
+        <div class="goal-bar" role="img" aria-label="${share == null ? 'Not started' : `${Math.round(share * 100)}% of the milestone`}"><span style="width:${Math.round((share || 0) * 100)}%"></span></div>`;
+    }).join('')}</div>`;
+    const ladders = SLOTS.map((slot) => {
+      const h = ladderHist(slot.id);
+      if (!h.length) return '';
+      const last = h.at(-1), r = topRung(last.sets), first = topRung(h[0].sets), v = verdict(h);
+      return `<div class="card lift-card c-strength"><div class="lift-top"><span class="name">${esc(slot.name)}</span><span class="chip ${v.cls}">${v.text}</span></div>
+        <div class="ladder" role="img" aria-label="Rung ${r.idx + 1} of ${slot.rungs.length}">${slot.rungs.map((x) => `<span class="${x.idx < r.idx ? 'past' : x.idx === r.idx ? 'now' : ''}"></span>`).join('')}</div>
+        <p class="lift-meta">Rung ${r.idx + 1} of ${slot.rungs.length}: <b>${esc(r.name)}</b>${r.idx > first.idx ? ` · <span class="up-tag">up ${plural(r.idx - first.idx, 'rung')}</span> since ${esc(dateLabel(h[0].date))}` : ''}</p>
+        <p class="lift-meta">Latest: <b>${esc(atTop(last.sets).map((s) => s.reps).join(', '))}${unitOf(r)}</b> · ${plural(h.length, 'session')}</p>
+        ${h.length > 1 ? chart(h.map((x) => ({ date: x.date, y: level(x.sets), tip: setsText(x.sets) })), 'strength', `Rung ${r.idx + 1}`, `${slot.name} from rung ${first.idx + 1} to rung ${r.idx + 1}`) : ''}</div>`;
     }).join('');
-    $('progress').innerHTML = groups || '<p class="notice">Log your first session and each lift’s weights show up here.</p>';
+    const ch = circuitHist(), walks = home.filter((l) => l.entries?.walk?.[0]);
+    const cn = circuitNext();
+    const other = ch.length || walks.length ? `<div class="prog-group"><h3 class="c-circuit">Circuit and easy days</h3><div class="card lift-card c-circuit">
+        ${ch.length ? `<div class="lift-top"><span class="name">Circuit</span><span class="chip${cn.up ? ' up' : ''}">${cn.up ? '▲ Next level' : `Level ${ch.at(-1).level}`}</span></div>
+          <p class="lift-meta">Latest: <b>level ${ch.at(-1).level}, ${plural(ch.at(-1).rounds, 'round')}</b> · ${plural(ch.length, 'circuit')}</p>
+          ${ch.length > 1 ? chart(ch.map((x) => ({ date: x.date, y: x.level + 0.9 * Math.min(1, x.rounds / (CIRCUIT.levels[x.level - 1]?.rounds || 4)), tip: `level ${x.level}, ${plural(x.rounds, 'round')}` })), 'circuit', `Level ${ch.at(-1).level}`, 'Circuit level per session') : ''}` : ''}
+        ${walks.length ? `<p class="lift-meta">Walks: <b>${walks.length}</b> · ${walks.reduce((n, l) => n + l.entries.walk[0].mins, 0).toLocaleString('en-GB')} min in all</p>` : ''}</div></div>` : '';
+    $('progress').innerHTML = home.length
+      ? `${milestones}${ladders ? `<div class="prog-group c-strength"><h3>Strength ladders</h3>${ladders}</div>` : ''}${other}${gymHtml(gym)}`
+      : `<p class="notice">Log your first session and each ladder shows up here, with your milestones.</p>${milestones}${gymHtml(gym)}`;
+  }
+  // The old gym plan's lifts, best set each (least assistance on the assisted chin-up).
+  function gymHtml(gym) {
+    if (!gym.length) return '';
+    const lifts = {};
+    for (const l of gym) for (const [id, sets] of Object.entries(l.entries || {})) if (GYM_LIFTS[id] && Array.isArray(sets) && sets.length) (lifts[id] ??= []).push(...sets.map((s) => ({ ...s, date: l.date })));
+    const dates = gym.map((l) => l.date).sort();
+    return `<details class="warmup"><summary><span>Gym lifts <span class="sub">· ${plural(gym.length, 'session')}, ${esc(dateLabel(dates[0]))} to ${esc(dateLabel(dates.at(-1)))}</span></span></summary>
+      <div class="wu-body"><ul>${Object.entries(lifts).map(([id, sets]) => {
+        const assist = id === 'assisted-chin';
+        const b = sets.reduce((a, s) => ((assist ? s.kg < a.kg : s.kg > a.kg) || (s.kg === a.kg && s.reps > a.reps) ? s : a));
+        return `<li>${esc(GYM_LIFTS[id])}<span>${b.kg ? `${fmt(b.kg)} kg × ${b.reps}${assist ? ' assist' : ''}` : `${b.reps} reps`}</span></li>`;
+      }).join('')}</ul><p class="wu-note">Best set of each lift from the old gym plan. These logs stay in History.</p></div></details>`;
   }
 
   // ---- history ----
   function renderHistory() {
-    const all = [...logs].filter((l) => SESSION[l.session]).sort((a, b) => (b.date + (b.savedAt || 0)).localeCompare(a.date + (a.savedAt || 0)));
+    const all = [...logs].filter((l) => isHome(l) || GYM[l.session]).sort((a, b) => (b.date + (b.savedAt || 0)).localeCompare(a.date + (a.savedAt || 0)));
     const list = histAll ? all : all.slice(0, 20);
     let month = '';
     $('history').innerHTML = list.length ? list.map((l) => {
-      const s = SESSION[l.session], m = new Date(`${l.date}T12:00:00`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+      const m = new Date(`${l.date}T12:00:00`).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
       const head = m !== month ? `<p class="month">${esc((month = m))}</p>` : '';
-      const lifts = Object.entries(l.entries || {}).filter(([id]) => LIFTS[id]);
+      const waiting = l.waiting ? ' · <span class="waiting">not uploaded yet</span>' : '';
+      if (GYM[l.session]) {
+        const lifts = Object.entries(l.entries || {}).filter(([id, sets]) => GYM_LIFTS[id] && Array.isArray(sets));
+        return `${head}<article class="card hist c-${l.session}">
+          <div class="hist-top"><span class="sess">${esc(GYM[l.session])} <span class="small muted">· gym</span></span><span class="when">${esc(longDate(l.date))}</span></div>
+          <p class="meta">${plural(lifts.reduce((n, [, s]) => n + s.length, 0), 'set')}${waiting}</p>
+          <ul>${lifts.map(([id, sets]) => `<li><span>${esc(GYM_LIFTS[id])}</span><span>${esc(sets.map((s) => `${fmt(s.kg)}×${s.reps}`).join(', '))}</span></li>`).join('')}</ul>
+          <div class="row" style="gap:16px"><button class="link danger" type="button" data-del="${esc(l.id)}">Delete</button></div></article>`;
+      }
+      const s = SESSION[l.session];
+      const rows = s.kind === 'ladder' ? SLOTS.filter((x) => Array.isArray(l.entries?.[x.id]) && l.entries[x.id].some((y) => RUNG[y.rung]))
+        .map((x) => `<li><span>${esc(x.name)}</span><span>${esc(setsText(l.entries[x.id].filter((y) => RUNG[y.rung])))}</span></li>`).join('') : '';
       return `${head}<article class="card hist c-${s.id}">
         <div class="hist-top"><span class="sess">${esc(s.name)}</span><span class="when">${esc(longDate(l.date))}</span></div>
-        <p class="meta">${plural(setCount(Object.fromEntries(lifts)), 'set')} · ${kgText(volume(Object.fromEntries(lifts)))} kg lifted${l.waiting ? ' · <span class="waiting">not uploaded yet</span>' : ''}</p>
-        <ul>${lifts.map(([id, sets]) => `<li><span>${esc(LIFTS[id].name)}</span><span>${esc(setsText(sets))}</span></li>`).join('')}</ul>
+        <p class="meta">${esc(logLine(l))}${waiting}</p>
+        ${rows ? `<ul class="hist-ladder">${rows}</ul>` : ''}
         <div class="row" style="gap:16px"><button class="link" type="button" data-edit="${esc(l.id)}">Edit</button><button class="link danger" type="button" data-del="${esc(l.id)}">Delete</button></div>
       </article>`;
     }).join('') + (all.length > list.length ? `<button class="btn wide" type="button" data-hist-all>Show all ${all.length}</button>` : '')
-      : '<p class="notice">Nothing logged yet. Start a workout on the Train tab and it shows up here.</p>';
+      : '<p class="notice">Nothing logged yet. Start a session on the Train tab and it shows up here.</p>';
   }
   function renderData() { renderTrain(); renderProgress(); renderHistory(); }
 
-  // ---- rest timer ----
-  // Ticking a set starts the rest: 90 s after a main lift, 60 s after the others. It counts down to an
-  // end time, so a locked screen doesn't throw it off, then buzzes (Android) and beeps.
-  // The rest is kept in this browser too, so it carries on if the phone reloads the page.
-  const rest = { end: 0, total: 0, tick: null, hide: null, audio: null };
+  // ---- rest bar ----
+  // Ticking a set starts the rest: 15 s to switch within a group, 75 s after each round. It also times holds.
+  // It counts down to an end time, so a locked screen doesn't throw it off, then buzzes (Android) and beeps.
+  // A rest (not a hold) is kept in this browser too, so it carries on if the phone reloads the page.
+  const rest = { end: 0, total: 0, tick: null, hide: null, onDone: null, kind: 'rest' };
   const REST = 'gym-plan:v1:rest';
-  function startRest(secs, what, total = secs) {
-    rest.end = Date.now() + secs * 1000; rest.total = Math.max(total, secs);
+  function startTimer({ secs, label, what, total = secs, onDone = null, kind = 'hold' }) {
+    rest.end = Date.now() + secs * 1000; rest.total = Math.max(total, secs); rest.onDone = onDone; rest.kind = kind;
+    if (label !== undefined) $('rest-label').textContent = label;
     if (what !== undefined) $('rest-what').textContent = what;
-    try { localStorage.setItem(REST, JSON.stringify({ end: rest.end, total: rest.total, what: $('rest-what').textContent })); } catch {}
-    $('rest').classList.remove('go'); $('rest').hidden = false; document.body.classList.add('resting');
-    try { rest.audio ??= new (window.AudioContext || window.webkitAudioContext)(); rest.audio.resume(); } catch {}   // unlocked by the tap
+    try { if (kind === 'rest') localStorage.setItem(REST, JSON.stringify({ end: rest.end, total: rest.total, what: $('rest-what').textContent, label: $('rest-label').textContent })); else localStorage.removeItem(REST); } catch {}
+    $('rest').classList.remove('go'); $('rest').classList.toggle('hold', kind !== 'rest'); $('rest').hidden = false; document.body.classList.add('resting');
+    unlockAudio();
     clearInterval(rest.tick); clearTimeout(rest.hide);
     rest.tick = setInterval(tickRest, 250); tickRest();
   }
+  const startRest = (secs, what, total, label) => startTimer({ secs, what, total, label, kind: 'rest' });
   function tickRest() {
     const left = (rest.end - Date.now()) / 1000;
     $('rest-track').style.transform = `scaleX(${Math.max(0, Math.min(1, left / rest.total))})`;
     if (left > 0) { $('rest-time').textContent = clock(Math.ceil(left)); return; }
     clearInterval(rest.tick);
-    $('rest-time').textContent = 'Go'; $('rest').classList.add('go');
+    $('rest-time').textContent = rest.kind === 'rest' ? 'Go' : 'Done'; $('rest').classList.add('go');
     navigator.vibrate?.([200, 100, 200]);
-    try {
-      const a = rest.audio, o = a.createOscillator(), g = a.createGain();
-      o.frequency.value = 880; g.gain.setValueAtTime(0.3, a.currentTime); g.gain.exponentialRampToValueAtTime(0.001, a.currentTime + 0.5);
-      o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime + 0.5);
-    } catch {}
+    beep(880, 0.5);
+    const next = rest.onDone; rest.onDone = null;
+    if (next) { next(); return; }
     rest.hide = setTimeout(stopRest, 8000);
   }
   function stopRest() {
-    clearInterval(rest.tick); clearTimeout(rest.hide); $('rest').hidden = true; document.body.classList.remove('resting');
+    clearInterval(rest.tick); clearTimeout(rest.hide); rest.onDone = null; $('rest').hidden = true; document.body.classList.remove('resting');
     try { localStorage.removeItem(REST); } catch {}
   }
   function resumeRest() {
     try {
       const r = JSON.parse(localStorage.getItem(REST));
-      if (active && r && r.end > Date.now()) startRest((r.end - Date.now()) / 1000, r.what, r.total); else localStorage.removeItem(REST);
+      if (active && r && r.end > Date.now()) startRest((r.end - Date.now()) / 1000, r.what, r.total, r.label); else localStorage.removeItem(REST);
     } catch {}
   }
   const restLeft = () => Math.max(0, (rest.end - Date.now()) / 1000);
-  $('rest-more').addEventListener('click', () => startRest(restLeft() + 30, undefined, rest.total));
-  $('rest-less').addEventListener('click', () => { const l = restLeft() - 15; if (l <= 0) stopRest(); else startRest(l, undefined, rest.total); });
+  const again = (secs) => startTimer({ secs, total: rest.total, onDone: rest.onDone, kind: rest.kind });
+  $('rest-more').addEventListener('click', () => again(restLeft() + 30));
+  $('rest-less').addEventListener('click', () => { const l = restLeft() - 15; if (l <= 0) stopRest(); else again(l); });
   $('rest-skip').addEventListener('click', stopRest);
 
   // ---- check-in ----
-  // The last 28 days as plain text for an AI to read: the plan, each session logged, and every lift's
-  // whole history in short (first, latest, verdict, what's next), so it can say what's working.
-  const CHECKIN_DAYS = 28, PER_WEEK = PLAN.length;
+  // The last 28 days as plain text for an AI to read: the plan, each session logged, and every ladder's
+  // history in short (first, latest, verdict, what's next), so it can say what's working.
+  const CHECKIN_DAYS = 28;
   function checkinText() {
     const today = todayKey(), winFrom = shift(today, 1 - CHECKIN_DAYS);
-    const all = logs.filter((l) => SESSION[l.session]).sort((a, b) => a.date.localeCompare(b.date));
+    const all = logs.filter(isHome).sort((a, b) => a.date.localeCompare(b.date));
     // Start at the first session if that's later, so weeks before you started don't count as missed.
     const from = all[0] && all[0].date > winFrom ? all[0].date : winFrom;
     const days = Math.round((new Date(`${today}T12:00:00`) - new Date(`${from}T12:00:00`)) / 864e5) + 1;
     const recent = all.filter((l) => l.date >= from);
-    const week = all.filter((l) => l.date > shift(today, -7));
+    const strength = recent.filter((l) => l.session === 'strength').length;
     const lines = [
-      `Gym check-in, ${longDate(today)} (sessions since ${longDate(from)})`,
-      'Summarise how my training is going: consistency, which lifts are progressing or stalled, and the one or two things to change.',
+      `Home training check-in, ${longDate(today)} (sessions since ${longDate(from)})`,
+      'Summarise how my training is going: consistency, which ladders are moving up or stalled, and the one or two things to change.',
       '',
-      `Plan: ${PER_WEEK} sessions a week, ${PLAN.map((s) => `${s.day} ${s.name}`).join(', ')}. About 45 min of weights then 30 min of stairs. Progression: same weight until every set reaches the top of the rep range, then add the smallest step.`,
+      'Plan: every day at home, no equipment. Strength Mon/Wed/Fri: 7 ladders of bodyweight moves, 3 sets each, in back-and-forth groups; move up a rung when every set reaches the top of its range. Circuit Tue/Sat: 5 moves by the clock (level 1 is 4 rounds of 40 s on, 20 s off). Easy day Thu/Sun: 45 min brisk walk and 10 min of mobility. A daily 5 minutes of hollow holds, wall holds and a deep squat sit. Goal: a fit, athletic 78 kg man.',
       '',
-      `Sessions — ${recent.length} in ${days} days (plan ≈ ${Math.round(days / 7 * PER_WEEK)}); ${week.length} in the last 7 days (plan ${PER_WEEK})`,
-      ...recent.map((l) => `- ${longDate(l.date)}: ${SESSION[l.session].name} — ${Object.entries(l.entries || {}).filter(([id]) => LIFTS[id]).map(([id, sets]) => `${LIFTS[id].name} ${setsText(sets)}`).join('; ')}`),
+      `Sessions: ${recent.length} on ${new Set(recent.map((l) => l.date)).size} of ${days} days; strength ${strength} (plan ≈ ${Math.round((days / 7) * 3)})`,
+      ...recent.map((l) => `- ${longDate(l.date)}: ${SESSION[l.session].name} — ${l.session === 'strength' ? SLOTS.filter((x) => l.entries?.[x.id]?.some((y) => RUNG[y.rung])).map((x) => `${x.name}: ${setsText(l.entries[x.id].filter((y) => RUNG[y.rung]))}`).join('; ') : logLine(l)}`),
     ];
-    const lifts = Object.values(LIFTS).map((l) => ({ l, h: history(l.id) })).filter((x) => x.h.length);
-    if (lifts.length) {
-      lines.push('', 'Lifts (all-time; kg × reps per set; assisted chin-up kg is assistance, so lower is stronger)');
-      for (const { l, h } of lifts) {
-        const sg = suggest(l), v = verdict(h, l);
-        lines.push(`- ${l.name} (${SESSION[l.session].name}, ${l.sets} × ${l.lo}–${l.hi}): ${h.length} session${h.length === 1 ? '' : 's'}; `
+    const ladders = SLOTS.map((s) => ({ s, h: ladderHist(s.id) })).filter((x) => x.h.length);
+    if (ladders.length) {
+      lines.push('', 'Ladders (all-time; reps per set, or seconds for holds; "each side" rungs are per side)');
+      for (const { s, h } of ladders) {
+        const sg = suggest(s), v = verdict(h);
+        lines.push(`- ${s.name} (rungs: ${s.rungs.map((r) => r.name).join(' → ')}): ${plural(h.length, 'session')}; `
           + (h.length > 1 ? `first ${dateLabel(h[0].date)} ${setsText(h[0].sets)}; ` : '')
-          + `latest ${dateLabel(h.at(-1).date)} ${setsText(h.at(-1).sets)}; ${v.text.replace(/^[▲■●] /, '')}${sg.up ? `; next ${fmt(sg.kg)} kg` : ''}`);
+          + `latest ${dateLabel(h.at(-1).date)} ${setsText(h.at(-1).sets)}; ${v.text.replace(/^[▲■●] /, '')}${sg.up ? `; next ${RUNG[sg.rung].name}` : ''}`);
       }
     }
-    const never = Object.values(LIFTS).filter((l) => !l.alt && !history(l.id).length);
-    if (never.length) lines.push('', `Never logged: ${never.map((l) => l.name).join(', ')}`);
+    lines.push('', `Milestones: ${MILESTONES.map((m) => { const sh = milestoneShare(m); return `${m.text} ${sh == null ? 'not started' : sh >= 1 ? 'reached' : `${Math.round(sh * 100)}%`}`; }).join('; ')}`);
+    const ch = circuitHist();
+    if (ch.length) lines.push(`Circuit: ${plural(ch.length, 'session')}, latest level ${ch.at(-1).level} with ${plural(ch.at(-1).rounds, 'round')}`);
     return lines.join('\n');
   }
   async function copyCheckin() {
@@ -1135,36 +1371,40 @@ button.day { cursor: pointer; }
     if (d.pick) { if (active) return; picked = d.pick; summary = null; renderTrain(true); if (b.closest('#nudge') || b.closest('#week')) $('train').scrollIntoView({ block: 'start' }); }
     else if (d.start) startWorkout(d.start);
     else if (d.tick) { const [id, i] = d.tick.split(':'); tick(id, Number(i)); }
-    else if ('finish' in d) {
-      // Sets neither ticked nor given reps aren't saved: say so once before finishing.
-      const left = Object.values(active.sets).flat().filter((r) => !r.done && !(num(r.reps) > 0)).length;
-      if (left && armed !== 'finish') { $('wo-msg').className = 'msg'; $('wo-msg').textContent = `${plural(left, 'set')} not done won’t be saved. Tap Finish again to save the rest.`; }
-      if (left && !arm(b, 'finish', 'Finish anyway')) return;
+    else if (d.hold && active?.sets) timeHold(d.hold);
+    else if (d.ct && active) {
+      const st = phase(active).state;
+      if (d.ct === 'reset' && (st === 'run' || st === 'paused') && !arm(b, 'ct-reset', 'Tap again to start again')) return;
+      circuitControl(d.ct);
+    }
+    else if (d.check && active) {
+      const [key, i] = d.check.split(':'), list = active[key];
+      if (!list) return;
+      list[i] = !list[i]; b.setAttribute('aria-pressed', String(list[i]));
+      if (list[i]) navigator.vibrate?.(15);
+      saveDraft(); updateCounts();
+    } else if ('walk' in d && active) {
+      active.walkDone = !active.walkDone;
+      if (active.walkDone && !active.walk) active.walk = '45';
+      saveDraft(); renderTrain(true);
+    } else if ('finish' in d) {
+      // Sets neither ticked nor given reps aren't saved, and a running timer stops: say so once before finishing.
+      const s = SESSION[active.sid], p = s.kind === 'circuit' ? phase(active) : null;
+      const left = s.kind === 'ladder' ? Object.values(active.sets).flat().filter((r) => !r.done && !(num(r.reps) > 0)).length : 0;
+      const warn = left ? `${plural(left, 'set')} not done won’t be saved. Tap Finish again to save the rest.`
+        : p && (p.state === 'run' || p.state === 'paused') && !active.rounds ? `The timer is still going: ${plural(roundsDone(p), 'round')} so far will be saved. Tap Finish again.` : '';
+      if (warn && armed !== 'finish') { $('wo-msg').className = 'msg'; $('wo-msg').textContent = warn; }
+      if (warn && !arm(b, 'finish', 'Finish anyway')) return;
       finish();
     } else if ('discard' in d) {
-      const dirty = !active.edit && Object.values(active.sets).flat().some((r) => r.done || r.kg || r.reps);
-      if (dirty && !arm(b, 'discard', 'Tap again to discard')) return;
+      if (dirty() && !arm(b, 'discard', 'Tap again to discard')) return;
       active = null; saveDraft(); stopRest(); renderTrain(true);
     } else if ('doneSummary' in d) { summary = null; renderTrain(true); }
     else if ('histAll' in d) { histAll = true; renderHistory(); }
-    else if (d.prog) { progFilter = d.prog; renderProgress(); }
-    else if (d.swap && active) {
-      // Swap a slot to an alternative (or back to the plan). Its sets start again, since the weights differ.
-      const [slotId, to] = d.swap.split(':'), from = active.swap?.[slotId] || slotId;
-      b.closest('details')?.removeAttribute('open');
-      if (to === from || !LIFTS[to]) { renderTrain(true); return; }
-      const rows = active.sets[slotId];
-      if (rows.some((r) => r.done || r.reps) && !confirm(`Swap to ${LIFTS[to].name}? The ${LIFTS[from].name} sets you’ve entered are cleared.`)) { renderTrain(true); return; }
-      active.swap = { ...(active.swap || {}) };
-      if (to === slotId) delete active.swap[slotId]; else active.swap[slotId] = to;
-      active.sets[slotId] = Array.from({ length: slotOf(slotId).sets }, () => ({ kg: '', reps: '', done: false }));
-      saveDraft(); renderTrain(true); updateCounts();
-    }
     else if (d.edit) {
       const l = logs.find((x) => x.id === d.edit);
-      if (!l) return;
-      if (active && Object.values(active.sets).flat().some((r) => r.done || r.kg || r.reps)
-        && !confirm(`You have a ${SESSION[active.sid].name} workout in progress. Drop it and edit ${SESSION[l.session].name} on ${dateLabel(l.date)}?`)) return;
+      if (!l || !isHome(l)) return;
+      if (dirty() && !confirm(`You have a ${SESSION[active.sid].name.toLowerCase()} session in progress. Drop it and edit ${SESSION[l.session].name.toLowerCase()} on ${dateLabel(l.date)}?`)) return;
       startWorkout(l.session, l.date);
     } else if (d.del) {
       if (!arm(b, d.del, 'Tap again to delete')) return;
@@ -1177,30 +1417,26 @@ button.day { cursor: pointer; }
       await sb.auth.signOut();
     }
   });
-  // Typing in the set table: keep the workout in step, and a new weight on a set carries down to the sets below it.
+  // Typing: keep the session in step.
   document.addEventListener('input', (e) => {
-    const t = e.target, f = t.dataset?.f;
-    if (!f || !active) return;
-    const list = active.sets[t.dataset.lift], i = Number(t.dataset.i);
-    if (!list?.[i]) return;
-    const old = list[i][f];
-    list[i][f] = t.value.trim();
-    if (f === 'kg') for (let j = i + 1; j < list.length; j++) {
-      if (list[j].done || list[j].kg !== old) break;
-      list[j].kg = list[i].kg;
-      const inp = document.querySelector(`[data-lift="${t.dataset.lift}"][data-i="${j}"][data-f="kg"]`);
-      if (inp) inp.value = list[j].kg;
-    }
-    t.classList.remove('need');
-    saveDraft();
+    const t = e.target;
+    if (!active) return;
+    if (t.dataset?.f === 'reps') {
+      const row = active.sets?.[t.dataset.lift]?.[Number(t.dataset.i)];
+      if (!row) return;
+      row.reps = t.value.trim(); t.classList.remove('need');
+    } else if (t.dataset?.c === 'rounds') active.rounds = t.value.trim();
+    else if (t.dataset?.c === 'walk') active.walk = t.value.trim();
+    else return;
+    saveDraft(); updateCounts();
   });
   // Enter on a reps box ticks the set.
   document.addEventListener('keydown', (e) => {
     const t = e.target;
-    if (e.key === 'Enter' && t.dataset?.f) { e.preventDefault(); if (t.dataset.f === 'kg') document.querySelector(`[data-lift="${t.dataset.lift}"][data-i="${t.dataset.i}"][data-f="reps"]`)?.focus(); else if (!active.sets[t.dataset.lift][t.dataset.i].done) tick(t.dataset.lift, Number(t.dataset.i)); }
+    if (e.key === 'Enter' && t.dataset?.f === 'reps') { e.preventDefault(); if (!active.sets[t.dataset.lift][t.dataset.i].done) tick(t.dataset.lift, Number(t.dataset.i)); }
   });
   // Tapping a box selects what's in it, so typing replaces it.
-  document.addEventListener('focusin', (e) => { if (e.target.dataset?.f) setTimeout(() => e.target.select?.(), 0); });
+  document.addEventListener('focusin', (e) => { if (e.target.dataset?.f || e.target.dataset?.c) setTimeout(() => e.target.select?.(), 0); });
   document.addEventListener('submit', (e) => {
     const f = e.target.closest('form');
     if (!f) return;
@@ -1208,12 +1444,16 @@ button.day { cursor: pointer; }
     if (f.id === 'auth') signIn(f, e.submitter?.value);
   });
   document.addEventListener('change', (e) => {
-    if (e.target.id !== 'wo-date' || !active) return;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(e.target.value)) return;
-    const existing = logs.find((l) => l.id === `${e.target.value}_${active.sid}`);
-    // Moving to a date that already has this session: open that log rather than overwrite it blind.
-    if (existing && e.target.value !== active.edit && !confirm(`${SESSION[active.sid].name} is already logged on ${dateLabel(e.target.value)}. Saving will replace it. Carry on?`)) { e.target.value = active.date; return; }
-    active.date = e.target.value; saveDraft();
+    const t = e.target;
+    if (!active) return;
+    // A new rung for a move: its typed reps stay, its grey hints change.
+    if (t.dataset?.rung && RUNG[t.value]?.slot === t.dataset.rung) { active.rung[t.dataset.rung] = t.value; saveDraft(); renderTrain(true); return; }
+    if ('level' in (t.dataset || {}) && CIRCUIT.levels[Number(t.value) - 1]) { active.level = Number(t.value); saveDraft(); renderTrain(true); return; }
+    if (t.id !== 'wo-date' || !/^\d{4}-\d{2}-\d{2}$/.test(t.value)) return;
+    const existing = logs.find((l) => l.id === `${t.value}_${active.sid}`);
+    // Moving to a date that already has this session: say so rather than overwrite it blind.
+    if (existing && t.value !== active.edit && !confirm(`${SESSION[active.sid].name} is already logged on ${dateLabel(t.value)}. Saving will replace it. Carry on?`)) { t.value = active.date; return; }
+    active.date = t.value; saveDraft();
   });
   // Chart hover: nearest session to the pointer.
   document.addEventListener('pointermove', (e) => {
@@ -1394,7 +1634,7 @@ button.day { cursor: pointer; }
     try {
       const b = JSON.parse(await f.text());
       if (b?.app !== 'gym-plan' || !Array.isArray(b.workouts)) throw new Error('not a Gym Plan backup');
-      const ok = b.workouts.filter((l) => l && typeof l.id === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(l.date) && SESSION[l.session] && l.entries && typeof l.entries === 'object');
+      const ok = b.workouts.filter((l) => l && typeof l.id === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(l.date) && (SESSION[l.session] || GYM[l.session]) && l.entries && typeof l.entries === 'object');
       if (!store) throw new Error('nowhere to save');
       await store.set(ok);
       await reload();
